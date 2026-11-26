@@ -1,0 +1,31 @@
+:root {
+  --bg: #0d1224;
+  --panel: #151c36;
+  --text: #e8ebf7;
+  --muted: #a6aecb;
+  --accent: #b8c7ff;
+  --rule: #263055;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+.hero { padding: 72px 0 40px; border-bottom: 1px solid var(--rule); }
+.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; font-size: 13px; margin: 0; }
+h1 { font-size: clamp(40px, 8vw, 64px); margin: 8px 0; letter-spacing: -.02em; }
+.lede { font-size: clamp(19px, 3vw, 23px); max-width: 40ch; }
+.note { color: var(--muted); font-size: 14px; }
+h2 { margin-top: 48px; font-size: 26px; }
+h3 { margin: 0 0 8px; color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
+.grid article { background: var(--panel); padding: 20px; border-radius: 12px; border: 1px solid var(--rule); }
+.modules li, .stages li { margin-bottom: 10px; }
+figure { margin: 24px 0; }
+figure img { width: 100%; border-radius: 8px; background: #fff; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.todo { border: 1px dashed var(--accent); padding: 12px; border-radius: 8px; color: var(--muted); }
+footer { color: var(--muted); font-size: 14px; padding: 40px 16px 60px; border-top: 1px solid var(--rule); margin-top: 48px; }

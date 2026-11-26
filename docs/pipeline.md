@@ -1,0 +1,123 @@
+# How to run every step
+
+Every coded step of the proposal has a `nightecho` subcommand (Python) or
+lives in the Android app (`app/`). Run `poetry run nightecho -h` for the list.
+Data and outputs stay under `data/` and `reports/`, which git ignores.
+
+## Quick check (no real data needed)
+
+```sh
+poetry run pytest -q                 # python tests, including known-answer and leakage tests
+poetry run nightecho demo            # synthetic cohort -> simulator -> features -> splits -> stage 1 -> report
+poetry run nightecho scripted        # objective O5 on simulated bedroom trials
+```
+
+The demo uses synthetic sleep studies generated from textbook patterns. Its
+numbers show the pipeline works, not that RBD can be detected.
+
+## Phase 1: public data
+
+| step | command | notes |
+|---|---|---|
+| 1.1 download CAP | `nightecho download --groups rbd,control` | shows the total size and asks first; checks SHA-256; `--stream` preprocesses each night and deletes its EDF so the whole set fits in a Codespace |
+| 1.2-1.3 load and label | `nightecho preprocess --groups rbd` | Kyle's `channel_map` and `aligned_epochs`, R&K to AASM (S3+S4 to N3, MT to unknown) |
+| 1.4 subjects table | `nightecho age-sex` then `nightecho cohort` | writes `data/metadata/cap_age_sex.csv` and `data/metadata/cohort.csv` (channels, age, sex, include, reason) |
+| 1.5 quality plots | `nightecho qc` | one figure per night in `reports/qc/` |
+| 1.6 preprocess | part of `preprocess` | belt low-pass 2 Hz to 10 Hz; leg EMG high-pass 10 Hz, rectify, 2 Hz envelope, 10 Hz; rail epochs become NaN |
+| 1.7 pre-training set | `nightecho pretrain-prep --p18 <folder>` or `--mesa <folder>` | MESA needs an approved NSRR request |
+| 1.8 data card | `nightecho datacard` | `docs/data-card-generated.md` |
+
+Generic `DX1-DX2` / `SX1-SX2` leg channels are used only after someone
+verifies them and adds a row to `data/metadata/channel_overrides.csv`
+(`record_id,standard_name,label,verified_by,note`). This keeps Kyle's rule of
+not mapping unverified labels.
+
+## Phases 2-3: simulator and features
+
+| step | command |
+|---|---|
+| 2.1-2.6, 2.8 simulate 3 versions per night | `nightecho simulate --input data/processed/cap --versions 3 --jobs 4` |
+| 2.7 sanity check on 20 nights from every group | `nightecho sanity --n 20` |
+| 3.1-3.8 features (parquet per night) | written by `simulate` next to the simulated nights |
+| 3.7 known-answer unit tests | `pytest tests/test_simulator_features.py` |
+
+## Phases 4-7: staging, RBD screening, validation
+
+| step | command |
+|---|---|
+| 7.1 lock splits before training | `nightecho splits` then `nightecho splits --lock` |
+| 7.3 pre-register | review and date `docs/analysis_plan.md`, commit it before the final run |
+| 4.4 pre-train the stager | `nightecho simulate --input data/processed/pretrain --out data/sim/pretrain --features data/features/pretrain --versions 1` then `nightecho pretrain` |
+| 4.1-4.8, 5.1-5.10, 7.2 nested LOSO | `nightecho stage1 --stager nn --pretrained models/stager_pretrained.pt` (`--stager gbt` for the baseline) |
+| 7.4-7.8 statistics, figure, table, limits | `nightecho report` |
+
+The full grid is 103 x 9 x 4 = 3,708 stager fits. On a GPU notebook (Colab or
+Kaggle) split the run with `--folds 0-25`, `--folds 26-51` and so on; results
+are written per fold and runs resume.
+
+## Phase 8: phone
+
+| step | where |
+|---|---|
+| 8.1 test WAV | `nightecho chirp-wav` |
+| 8.2 phone response check | `nightecho phone-check recording.wav` |
+| 8.3 first proof of concept | `nightecho process-recording recording.wav` |
+| 8.4-8.5, 8.9-8.10 | the app: `SonarService`, `AudioEngine`, `Frontend`, `Chain`, screens; dropped frames and battery temperature are logged every minute |
+| 8.6 parity check | `nightecho parity` writes vectors; `cd app && gradle testDebugUnitTest` compares Kotlin with Python |
+| 8.7 export models | `nightecho export --results reports/stage1 --yamnet`; the TFLite stager comes from `nightecho.deploy.export.export_stager_tflite` |
+| 8.8 encrypted storage | SQLCipher database keyed through the Android Keystore; nothing uploads unless the user opts in |
+
+Building the app: `bash scripts/setup_android_sdk.sh` (you accept the Android
+SDK license yourself), then `cd app && gradle assembleDebug`.
+
+## Phase 6: dementia and autism
+
+Python: `nightecho.modules.dementia` and `nightecho.modules.autism`. App:
+`analysis/Modules.kt`. Caregiver alerts use `server/relay.py` (Firebase Cloud
+Messaging, HMAC-signed requests, escalation to a second caregiver). To enable
+them: create a Firebase project, put `google-services.json` in `app/`, deploy
+the relay (Dockerfile included), and set `nightecho.relayUrl` in
+`app/gradle.properties`.
+
+## Phase 9: human testing analysis
+
+| step | command |
+|---|---|
+| 9.4 Bland-Altman, phone vs Vernier belt | `nightecho bland-altman --phone phone_epochs.csv --belt belt.csv` |
+| 9.6 scripted trials | `nightecho stage3 --video video_events.csv --app app_events.csv --quiet-hours 1.5` |
+| 10.4 pilot precision | `nightecho power --auc 0.85 --pos 30 --neg 30` |
+
+## Not code (the team does these)
+
+Award Force, roles and meetings (0.1-0.2), the MESA request (0.5), the novelty
+search itself (0.6, template in `docs/prior_art_log.md`), mentor emails (0.7,
+10.1-10.3), buying the belt, phone and drive (0.8-0.9), consent forms, the data
+plan and IRB (9.1-9.2, 10.5), running the home nights and trials (9.3, 9.5,
+9.7-9.8), parent and therapist interviews (6.9), the brief, video and fee
+(11.1-11.3, 11.5-11.7). The iOS version (8.11) is optional in the proposal
+and was left for after Android works.
+
+## Findings from building it
+
+1. **Shallow breaths and the 10 s average.** Taking the phase after
+   subtracting a 10 s moving average compresses shallow breaths to nearly the
+   same apparent depth as normal ones, which would hide the 50% drops the
+   breathing-pause gate looks for. The chain estimates the still-object vector
+   as the centre of the circle the echo traces, which keeps depth (5.0 mm true,
+   4.8 mm recovered on simulated audio).
+2. **Change energy per bin.** Summing frame-to-frame change over 30 bins lets
+   noise hide leg movements, and summing squared change lets close-range
+   breathing trigger bursts. Dividing each bin's change energy by its own
+   5-minute median fixes both.
+3. **Legs outside the window.** With the chest at up to 1.5 m and legs 0.3-0.8
+   m beyond, many simulated legs sit past the 1.5 m window. The sanity check
+   reports those nights separately; consider widening the motion window.
+4. **Range folding.** A 10 ms chirp is unambiguous only to 1.715 m. A bed
+   partner at 2.0 m folds back to about 0.29 m. The simulators now model this.
+5. **Bed exits need a visible sleeper.** The exit detector arms only after the
+   sleeper has been seen well above noise, otherwise a faint sleeper looks
+   like an empty bed.
+6. **CAP channels.** Kyle's header audit found clearly labelled chest belts in
+   only 31 non-narcolepsy records and explicit tibialis labels in 4. The 103-subject
+   Stage 1 in the proposal is not yet supported by the data; the pipeline runs
+   on whatever `cohort.csv` includes.

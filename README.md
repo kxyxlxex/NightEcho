@@ -9,18 +9,35 @@ A research prototype for contactless sleep monitoring with phone sonar.
 - `data/metadata/`: record inventory and inclusion decisions
 - `data/interim/`: parsed annotations and header reports, ignored by git
 - `data/processed/`: cleaned signals for later experiments, ignored by git
-- `sim/`, `features/`, `models/`: upcoming simulation and modeling work
-- `app/`: upcoming phone prototype
+- `src/nightecho/sonar/`: chirp, front end and the shared sonar chain (steps 5-10)
+- `src/nightecho/sim/`: PSG-to-sonar simulator, sanity check, scripted trials
+- `src/nightecho/features/`, `staging/`, `rbd/`, `modules/`, `validation/`, `pipeline/`: phases 3-7
+- `src/nightecho/deploy/`: phone export and parity vectors
+- `app/`: Android app (Kotlin, Compose); `server/`: caregiver alert relay; `website/`: project site
 - `docs/`: data notes and lab notebook
 - `reports/`: generated figures and results, ignored by git
 - `tests/`: data prep checks
 
 ## Codespaces development
 
-From the repository root, use CPython 3.14.2 and Poetry 2.5.2 to reproduce the
-tested setup. In the current Codespace, `python3` resolves to that interpreter.
-Poetry installs the project in the repository's `.venv` using `poetry.lock`.
-The current tools have no third-party runtime dependencies.
+Open the repository in a Codespace: `.devcontainer/` sets up Python 3.12,
+Poetry, JDK 17 and Gradle, then installs the project into `.venv`. The Android
+SDK is a separate step because you have to accept its license yourself:
+`bash scripts/setup_android_sdk.sh`.
+
+```sh
+poetry run pytest -q        # all python tests
+poetry run nightecho -h     # one subcommand per proposal step
+poetry run nightecho demo   # synthetic end-to-end dry run
+cd app && gradle testDebugUnitTest assembleDebug   # kotlin parity tests and the apk
+```
+
+See [how to run every step](docs/pipeline.md) for the full map from proposal
+steps to commands, what is not code, and what building it revealed.
+
+The original CAP tools below still work unchanged. Kyle's earlier setup used
+CPython 3.14.2 and Poetry 2.5.2; the dev container pins 3.12 because the
+TensorFlow Lite export needs it.
 
 ```sh
 poetry env use python3

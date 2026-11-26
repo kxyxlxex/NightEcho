@@ -263,3 +263,30 @@ Hold respiratory preprocessing and 8 µV event labeling.
   signed error of −1 breath/min and an absolute error of 1 breath/min.
 - Reproduce with `poetry run python -m nightecho.sonar_sim --30-second-review`.
   No waveform or echo files were written. All 16 tests passed.
+
+## 2026-11-25
+
+Built the remaining codable steps of the proposal on top of the CAP tools.
+Everything below runs on synthetic or simulated data only; no new CAP
+recordings were downloaded and no Stage 1 result on real data exists yet.
+
+- Sonar engine: chirp and test WAV (8.1), front end for raw 48 kHz audio
+  (alignment, complex band-pass, dechirp, range DFT), and the streaming chain
+  (steps 5-9). On simulated audio the chain locked the right bin, recovered
+  15.0 breaths/min and kept a 5 mm breath at 4.8 mm.
+- Changed two chain details after tests showed problems: phase is taken
+  around a fitted circle centre (the 10 s average compressed shallow breaths),
+  and change energy is normalised per bin. Added the 1.5 m bin, armed bed
+  exits only for a visible sleeper, and modelled range folding past 1.715 m.
+- Simulator (2.1-2.8) with sanity check: breathing r >= 0.96 on all 42
+  simulated synthetic nights. Limb-movement recall drops when legs sit past
+  the 1.5 m window (19 of 42 nights); those are reported separately.
+- Features (3.2-3.8) with known-answer tests, GBT and CNN-BiLSTM stagers,
+  RBD gates and classifiers, locked splits, leakage checks, statistics and the
+  nested LOSO pipeline. Synthetic dry run (21 subjects): staging kappa 0.79,
+  gated-model AUC 0.91. These numbers only show the pipeline runs.
+- Simulated scripted trials: 100% bed-exit recall, median alert about 6 s,
+  no false alarms during quiet lying.
+- Android app with Kotlin ports and parity tests, alert relay, CI, website,
+  draft analysis plan. See [how to run every step](pipeline.md).
+
