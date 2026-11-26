@@ -160,7 +160,7 @@ def cmd_download_p18(args):
     from .datasets.pretrain_sets import load_p18, p18_download, p18_records, p18_size
     recs = p18_records()[: args.limit]
     est = p18_size(recs[0]) * len(recs)
-    print(f"{len(recs)} records, about {est / 1e9:.0f} GB to stream (disk use stays near one record)")
+    print(f"{len(recs)} records, about {est / 1e9:.1f} GB to stream (disk use stays near one record)", flush=True)
     if not args.yes and input("download? [y/N] ").strip().lower() != "y":
         sys.exit("cancelled")
     raw, out = _p("data/raw/physionet2018"), _p(args.out)
@@ -307,13 +307,31 @@ def cmd_pretrain(args):
     import torch
     from .pipeline.store import SimStore
     from .staging.nn import NnConfig, NnStager
+    from sklearn.metrics import cohen_kappa_score
     store = SimStore(_p(args.sim), _p(args.features))
-    nights = [(*store.signals(s, v), None) for s, v in store.keys()]
-    st = NnStager(NnConfig(epochs=args.epochs, lr=args.lr)).fit(nights)
+    keys = store.keys()
+    subs = sorted({k[0] for k in keys})
+    rng = np.random.default_rng(0)
+    val = set(rng.choice(subs, size=min(args.val, len(subs) // 5), replace=False).tolist()) if args.val else set()
+    train = [k for k in keys if k[0] not in val]
+    print(f"pre-training on {len(train)} nights, holding out {len(val)} subjects", flush=True)
+    st = NnStager(NnConfig(epochs=args.epochs, lr=args.lr)).fit([(*store.signals(*k), None) for k in train], verbose=True)
     out = _p(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(st.state_dict(), out)
     print("saved pretrained stager to", out)
+    if val:
+        yt, yp = [], []
+        for k in [k for k in keys if k[0] in val]:
+            sig, y = store.signals(*k)
+            z = st.logits(sig)
+            ok = y >= 0
+            yt.append(y[ok]); yp.append(z.argmax(1)[ok])
+        yt, yp = np.concatenate(yt), np.concatenate(yp)
+        rec = {c: float((yp[yt == i] == i).mean()) for i, c in enumerate(("wake", "nrem", "rem")) if (yt == i).any()}
+        report = {"held_out_subjects": len(val), "kappa": float(cohen_kappa_score(yt, yp)), "recall": rec}
+        out.with_suffix(".json").write_text(json.dumps(report, indent=1))
+        _print(report)
 
 
 def cmd_stage1(args):
@@ -512,6 +530,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--features", default="data/features/pretrain")
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--val", type=int, default=20, help="subjects held out to check staging")
     p.add_argument("--out", default="models/stager_pretrained.pt")
     p = add("stage1", cmd_stage1, "4-7: nested leave-one-subject-out benchmark")
     p.add_argument("--sim", default="data/sim/cap")

@@ -169,7 +169,7 @@ class NnStager:
         return {k: v.detach().cpu().clone() for k, v in self.model.state_dict().items()}
 
     def fit(self, nights: list[tuple[np.ndarray, np.ndarray, np.ndarray | None]],
-            pretrained_state: dict | None = None) -> "NnStager":
+            pretrained_state: dict | None = None, verbose: bool = False) -> "NnStager":
         """nights: list of (signals (n_ep,300,3), targets (n_ep,), extra (n_ep,f) or none)."""
         torch = _torch()
         cfg = self.cfg
@@ -187,9 +187,12 @@ class NnStager:
         loss_fn = torch.nn.CrossEntropyLoss(weight=w, ignore_index=-1)
         params = [p for p in model.parameters() if p.requires_grad]
         opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
-        for _ in range(cfg.epochs):
+        import time
+        t0 = time.time()
+        for ep in range(cfg.epochs):
             model.train()
             order = rng.permutation(len(index))
+            total, steps = 0.0, 0
             for b0 in range(0, len(order), cfg.batch):
                 xs, es, ts = [], [], []
                 for k in order[b0: b0 + cfg.batch]:
@@ -210,6 +213,10 @@ class NnStager:
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(params, 5.0)
                 opt.step()
+                total += float(loss.detach())
+                steps += 1
+            if verbose:
+                print(f"epoch {ep + 1}/{cfg.epochs} loss {total / max(steps, 1):.4f} ({time.time() - t0:.0f} s)", flush=True)
         self.model = model.cpu()
         return self
 
