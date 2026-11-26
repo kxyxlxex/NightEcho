@@ -56,7 +56,9 @@ PYTHONPATH=src python3 -m nightecho.cap inspect --record n1
 
 The stage command needs `data/raw/cap/n1.txt`. The inspect command needs
 `data/raw/cap/n1.edf` and reads only its header, without loading signal samples.
-There is no automatic downloader. Large files require a size check and user approval.
+`nightecho download` (and `download-p18`) print the total size and ask before
+fetching anything; large downloads still need the team's approval. With
+`--stream`, each night is preprocessed and its raw file deleted, so disk use stays small.
 All tool outputs stay inside this project.
 
 See [data notes](docs/data.md) for the source, scope, and next steps.
