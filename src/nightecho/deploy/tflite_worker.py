@@ -29,9 +29,9 @@ def main(workdir: str) -> None:
     copy_weights(weights, km)
     conv = tf.lite.TFLiteConverter.from_keras_model(km)
     if job["int8"]:
+        # int8 weights with float activations (dynamic-range quantisation). full integer
+        # calibration with a representative dataset crashes the converter on the lstm.
         conv.optimizations = [tf.lite.Optimize.DEFAULT]
-        rep = [w[None].astype(np.float32) for w in windows[:50]]
-        conv.representative_dataset = lambda: ([r] for r in rep)
     blob = conv.convert()
     Path(job["out"]).write_bytes(blob)
     interp = tf.lite.Interpreter(model_content=blob)

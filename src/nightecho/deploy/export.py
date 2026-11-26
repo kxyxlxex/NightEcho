@@ -1,7 +1,7 @@
 """Export models and parameters to the phone (step 8.7).
 
 * sonar parameters (filter taps, chirp, constants) for every mode,
-* the sleep stager as tensorflow lite, int8 quantised: the pytorch weights
+* the sleep stager as tensorflow lite with int8 weights: the pytorch weights
   are copied into an identical keras network, converted, and checked against
   pytorch on real windows before the file is accepted,
 * the rbd classifier as json (tflite has no tree ensembles; the json is
