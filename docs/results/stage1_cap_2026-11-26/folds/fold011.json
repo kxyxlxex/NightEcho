@@ -1,0 +1,6193 @@
+{
+ "fold": 11,
+ "subject_id": "rbd12",
+ "diagnosis": "rbd",
+ "y": 1,
+ "stager": "gbt",
+ "setting": null,
+ "inner_kappa": 0.19757601186532148,
+ "temperature": 1.701344313625693,
+ "tau": 0.7,
+ "tau_scores": {
+  "0.2": 0.4810606060606061,
+  "0.3": 0.4583333333333333,
+  "0.4": 0.44696969696969696,
+  "0.5": 0.4318181818181818,
+  "0.6": 0.4734848484848485,
+  "0.7": 0.5037878787878788
+ },
+ "variants": {
+  "xgb_gated": {
+   "risk": 0.5194870227345354,
+   "raw": -0.5585542321205139,
+   "threshold": 0.4233771572663402,
+   "refer": true,
+   "features": [
+    "rbd_index_median",
+    "rbd_index_spread",
+    "event_duration_median",
+    "event_vigor_median",
+    "second_half_share",
+    "nrem_rate",
+    "nrem_periodicity",
+    "age"
+   ]
+  },
+  "lr_gated": {
+   "risk": 0.47986005616834176,
+   "raw": -0.04089680585561846,
+   "threshold": 0.45710013857334914,
+   "refer": true,
+   "features": [
+    "rbd_index_median",
+    "rbd_index_spread",
+    "event_duration_median",
+    "event_vigor_median",
+    "second_half_share",
+    "nrem_rate",
+    "nrem_periodicity",
+    "age"
+   ]
+  },
+  "xgb_ungated": {
+   "risk": 0.5052133814646341,
+   "raw": -0.8352493643760681,
+   "threshold": 0.437312228690226,
+   "refer": true,
+   "features": [
+    "rbd_index_median",
+    "rbd_index_spread",
+    "event_duration_median",
+    "event_vigor_median",
+    "second_half_share",
+    "nrem_rate",
+    "nrem_periodicity",
+    "age"
+   ]
+  },
+  "lr_ungated": {
+   "risk": 0.4371989721676641,
+   "raw": -0.06307589285971957,
+   "threshold": 0.4512162296221399,
+   "refer": false,
+   "features": [
+    "rbd_index_median",
+    "rbd_index_spread",
+    "event_duration_median",
+    "event_vigor_median",
+    "second_half_share",
+    "nrem_rate",
+    "nrem_periodicity",
+    "age"
+   ]
+  },
+  "xgb_motion": {
+   "risk": 0.5131022597316378,
+   "raw": -0.15817350149154663,
+   "threshold": 0.4145463285632583,
+   "refer": true,
+   "features": [
+    "mo_bursts_per_h",
+    "mo_vigor_median",
+    "mo_motion_log_mean",
+    "age"
+   ]
+  },
+  "lr_motion": {
+   "risk": 0.5034791423531509,
+   "raw": 0.27858808449377004,
+   "threshold": 0.45777444269830925,
+   "refer": true,
+   "features": [
+    "mo_bursts_per_h",
+    "mo_vigor_median",
+    "mo_motion_log_mean",
+    "age"
+   ]
+  }
+ },
+ "shap": {
+  "rbd_index_median": 0.0,
+  "rbd_index_spread": 0.019203752279281616,
+  "event_duration_median": 0.0,
+  "event_vigor_median": 0.0,
+  "second_half_share": 0.0,
+  "nrem_rate": 0.31968623399734497,
+  "nrem_periodicity": -0.8038506507873535,
+  "age": -0.005268702283501625
+ },
+ "nights": [
+  {
+   "subject_id": "rbd12",
+   "version": 0,
+   "rbd_index": 0.0,
+   "n_candidates": 352,
+   "n_kept": 0,
+   "n_removed_rem": 352,
+   "n_removed_pause": 0,
+   "n_removed_range": 0,
+   "event_duration_median": 0.0,
+   "event_vigor_median": 0.0,
+   "vocal_overlap": NaN,
+   "second_half_share": 0.0,
+   "nrem_rate": 33.00316122233931,
+   "nrem_periodicity": 0.3371647509578544,
+   "sleep_hours": 7.908333333333333,
+   "rem_hours": 0.0,
+   "locked_sleep_frac": 1.0,
+   "valid": true,
+   "mo_bursts_per_h": 42.11365902293121,
+   "mo_vigor_median": 36.368039221469296,
+   "mo_motion_log_mean": 3.589014829230021
+  },
+  {
+   "subject_id": "rbd12",
+   "version": 1,
+   "rbd_index": 0.0,
+   "n_candidates": 885,
+   "n_kept": 0,
+   "n_removed_rem": 885,
+   "n_removed_pause": 0,
+   "n_removed_range": 0,
+   "event_duration_median": 0.0,
+   "event_vigor_median": 0.0,
+   "vocal_overlap": NaN,
+   "second_half_share": 0.0,
+   "nrem_rate": 90.27027027027026,
+   "nrem_periodicity": 0.5688622754491018,
+   "sleep_hours": 7.4,
+   "rem_hours": 0.0,
+   "locked_sleep_frac": 1.0,
+   "valid": true,
+   "mo_bursts_per_h": 105.88235294117648,
+   "mo_vigor_median": 18.921576858192683,
+   "mo_motion_log_mean": 3.757177715758367
+  },
+  {
+   "subject_id": "rbd12",
+   "version": 2,
+   "rbd_index": 0.0,
+   "n_candidates": 8,
+   "n_kept": 0,
+   "n_removed_rem": 8,
+   "n_removed_pause": 0,
+   "n_removed_range": 0,
+   "event_duration_median": 0.0,
+   "event_vigor_median": 0.0,
+   "vocal_overlap": NaN,
+   "second_half_share": 0.0,
+   "nrem_rate": 0.9927611168562565,
+   "nrem_periodicity": 0.0,
+   "sleep_hours": 8.066666666666666,
+   "rem_hours": 0.008333333333333333,
+   "locked_sleep_frac": 1.0,
+   "valid": true,
+   "mo_bursts_per_h": 0.9571286141575275,
+   "mo_vigor_median": 19.656936285710422,
+   "mo_motion_log_mean": 3.5208211588654628
+  }
+ ],
+ "audit": [
+  {
+   "component": "stager_inner0",
+   "n_subjects": 17
+  },
+  {
+   "component": "stager_inner1",
+   "n_subjects": 17
+  },
+  {
+   "component": "stager_inner2",
+   "n_subjects": 17
+  },
+  {
+   "component": "stager_inner3",
+   "n_subjects": 18
+  },
+  {
+   "component": "temperature",
+   "n_subjects": 23
+  },
+  {
+   "component": "stager_refit",
+   "n_subjects": 23
+  },
+  {
+   "component": "rem_gate_tau",
+   "n_subjects": 23
+  },
+  {
+   "component": "classifier_xgb_gated",
+   "n_subjects": 23
+  },
+  {
+   "component": "classifier_lr_gated",
+   "n_subjects": 23
+  },
+  {
+   "component": "classifier_xgb_ungated",
+   "n_subjects": 23
+  },
+  {
+   "component": "classifier_lr_ungated",
+   "n_subjects": 23
+  },
+  {
+   "component": "classifier_xgb_motion",
+   "n_subjects": 23
+  },
+  {
+   "component": "classifier_lr_motion",
+   "n_subjects": 23
+  }
+ ],
+ "leakage_checks": "passed",
+ "seconds": 89.53098845481873,
+ "xgb_gated_model": {
+  "kind": "xgb",
+  "features": [
+   "rbd_index_median",
+   "rbd_index_spread",
+   "event_duration_median",
+   "event_vigor_median",
+   "second_half_share",
+   "nrem_rate",
+   "nrem_periodicity",
+   "age"
+  ],
+  "platt": {
+   "a": -0.5004192717450222,
+   "b": -0.20152370802203373
+  },
+  "threshold": 0.4233771572663402,
+  "target_sensitivity": 0.9,
+  "base_margin": 0.0,
+  "trees": [
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.031343285
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0301587321
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 105.503448,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 2.79889989,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0274742749
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0267882831
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0274742749
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0241160542
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0477106161
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00932918768
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 60.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0365823545
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.030247435
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00906570256
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0339043252
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0276129991
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0235831775
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0278406478
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f1",
+      "split_condition": 2.97423697,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0484986864
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0028474459
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.10312967,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.000715098402
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0306479465
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0117111122
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.031828288
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0125092734
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0401911251
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 67.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0321956575
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 30.0400276,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.000538142805
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0334078223
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.04387426
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 75,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0368619263
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00970168319
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0365306251
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0347726159
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00942747388
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0329226851
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0518862978
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.000284282054
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0226173904
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0538285151
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00954130106
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0253772475
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0144224493
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.03062783
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0264345016
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00412924914
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0323371403
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0275289156
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0139917275
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0290137026
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 105.503448,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 20.3992882,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00177514588
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0309093744
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0278454572
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 19.6388435,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00216285302
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0605806708
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0279053934
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 63.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0260672066
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 73.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0282938164
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00196657144
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 67.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00406029774
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0420850441
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.272480637,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0106945215
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0361848399
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0470994897
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.033852376
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0157343615
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0257129855
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.220327035,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00530900387
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0456721336
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0456457101
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0101292608
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0378151126
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.025524402
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.145104975,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00601499993
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0447489619
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0323872417
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -8.84447727e-05
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0293037239
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0239382721
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 64.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0102428794
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0353101827
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0292044375
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0126636475
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f1",
+      "split_condition": 0.680917621,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0280051529
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00507746357
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 60.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0404064618
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.0414012745,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00653252751
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0238414183
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 2.79889989,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0250097401
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0372254811
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.014195621
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.208609238,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0194576327
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00511521706
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.272480637,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0191691089
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0283749457
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0291904043
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.180896685,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00122281804
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0330467187
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0223590489
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 2.79889989,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0243582558
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 44.7697449,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0248823054
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00745276501
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00187134708
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0352683291
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0284498669
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0496606939
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0386412144
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0109135825
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0190813467
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.027054498
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.016919801
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 2.79889989,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0225528758
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0348525941
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0138519825
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0119889705
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0272568706
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0228334125
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 59.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0143505288
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0242929794
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.016852757
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00514764013
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0114709036
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0188342985
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.180896685,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0245187804
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0142622814
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0261003431
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0120893661
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0152839487
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 74,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0204864126
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00609254325
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 64.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00980518293
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0467043184
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0160052385
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0350627787
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0245488081
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0271412823
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.180896685,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0500918329
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 51.1472015,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0290476121
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0145688802
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 17.3662815,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00854444411
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.030716544
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0388431475
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0189451016
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.27378878,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0314607583
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0204436071
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0326489434
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.27378878,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00122072827
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0199508686
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.227160156,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0276598185
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0121258693
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.315264523,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0332855582
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0202138033
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00324710994
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0299898721
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0188071597
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00910361763
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0199478921
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.227160156,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 3.48769808,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00333795627
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0266254097
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0185969174
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0109158
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0359812491
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0195874926
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0116389925
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 97.1919556,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00549557665
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00382097787
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 89.0575104,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 3.48769808,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00322796195
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0167836379
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00846920069
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 68.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0340231284
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00784879085
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00562869618
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0200427528
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0337322466
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0270030703
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.272480637,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 71,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0228249077
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0181886014
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0364706628
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0216876101
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0260990914
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0164749958
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 67.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0114671858
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0238014515
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.21643579,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 3.48769808,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00377783296
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0130590219
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0159056019
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.003051562
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0312047303
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0166619606
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 75,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 60.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0096832132
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0144315241
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0170752387
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0257148985
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00861968752
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 3.48769808,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00420569535
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.023081312
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.242052555,
+      "yes": 5,
+      "no": 6,
+      "missing": 5,
+      "children": [
+       {
+        "nodeid": 5,
+        "leaf": 0.0249858964
+       },
+       {
+        "nodeid": 6,
+        "leaf": 0.000107047279
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0167212915
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.27378878,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0264659505
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.017100269
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.227160156,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0164956525
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0166800898
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0184615664
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0233026426
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 3.48769808,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00548682315
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 89.0575104,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0352635793
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00299347937
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.242052555,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 71,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0350721218
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00158605899
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00245294068
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.10312967,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00598688936
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0192561354
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0137177799
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0220417511
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0200794991
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0311308242
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0215423275
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.242052555,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0110428752
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0198887046
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.02488425
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 61.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0102584017
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0139187723
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00378694176
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0222121794
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0227146577
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0159649514
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0102105346
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0129860388
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00608634856
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0428503715
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0202275794
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0159706008
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 69,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00176957611
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0219936129
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0125011224
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.227160156,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0261016991
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00363072078
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.180896685,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.032652434
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00104532379
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 26.8552246,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0149618862
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00207753573
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 74,
+      "yes": 5,
+      "no": 6,
+      "missing": 5,
+      "children": [
+       {
+        "nodeid": 5,
+        "leaf": 0.0348583348
+       },
+       {
+        "nodeid": 6,
+        "leaf": 0.00260917819
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00970901176
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0372247249
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0200818274
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 71,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0130326105
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0261089113
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0143614709
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.227160156,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 3.48769808,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00361751276
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0240313765
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0113453316
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 17.4870529,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0239529647
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.27378878,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0203020331
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.015013814
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 3.48769808,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00416446384
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.227967143,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0296534337
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00291487272
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0316576473
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0111470474
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0240078028
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0192180499
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0160452519
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.211265907,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0282602552
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00102985208
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.015599981
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 3.48769808,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00412517227
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0253982786
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0162671804
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0174380224
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0158809237
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0063222195
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 72.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 63,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.000954849937
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0252320077
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0124174561
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0196725633
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0153355515
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 62.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0127749024
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 30.0400276,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.012417919
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00191955769
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.0414012745,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0109608015
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0125744417
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0150934672
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0244723912
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 75,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.015131481
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0146773085
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.242052555,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00126768777
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0132247424
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0233886056
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 36.6789017,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0190595742
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00103804888
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 54.4131699,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0128159421
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0150541468
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 61.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00702990312
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f1",
+      "split_condition": 0.680917621,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0181554835
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00150709075
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 54.4131699,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 19.6388435,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00546364067
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0213650428
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0106909173
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00611381
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0354110263
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.208609238,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0134045919
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0138198128
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 71,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 60.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00876997411
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0207180046
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0156300925
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 19.6388435,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.036017593
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.272480637,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0229093451
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0187483635
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 54.4131699,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 19.6388435,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00962952152
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0310908649
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0149796745
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.227160156,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0286513176
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00574475201
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 19.6388435,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0239010919
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 72.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0182028264
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.000739414652
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0275062006
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 44.7697449,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.023912942
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00472330349
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 40.2724342,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 17.3662815,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0128378188
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0112988334
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0206551701
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 74,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 19.6388435,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00796031859
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0220640898
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0117438631
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 71,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.042450022
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0121401278
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0185920857
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00478605274
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 69,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00225109491
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0246677157
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 71,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0291502867
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00940735359
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0184586551
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.020147739
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.015895335
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 89.0575104,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.180896685,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00146380195
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0267142784
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00465965783
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.165399373,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00814496912
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0179499444
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0178843644
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 65.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00599326799
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0200865548
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.014336071
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.13892138,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0202491935
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 44.7697449,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00851737335
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.023453474
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00860001892
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0183909759
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.0414012745,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00929145701
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.242052555,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0250386931
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00607278943
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.019237373
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.232297316,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0246076863
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00374611071
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 61.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00731803477
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.025922168
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.00274702976
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0113862082
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0226158742
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0179035459
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00493516121
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0235298593
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0174820777
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.208609238,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0394771397
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00660520047
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 19.6388435,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0313497931
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 54.4131699,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.012639231
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0148058059
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.10312967,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00540263066
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0182369892
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0133097088
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.013065978
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.01908678
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00173702056
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0337644219
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.009467558
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0380251259
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0171799306
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00899685174
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0276559722
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0129667614
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0199464988
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.016826598
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 54.4131699,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 19.6388435,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00894357171
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0233770739
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0149196656
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0323716924
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.220327035,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0186837558
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0110051371
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.233104289,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0288842916
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00315872696
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 49.915863,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0147296367
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00322212325
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0187716931
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 26.8552246,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00587640516
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.014293273
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0160860736
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.242052555,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0217618998
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00571220927
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.21643579,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 65.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0015827457
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0121700345
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.017658649
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0180967804
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0152196605
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00833334494
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0194794424
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.13892138,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0150601761
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 72.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00526013132
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0200044122
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 71,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00115516514
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0247105658
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.217670366,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 65.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.000679947552
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0209550988
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0158985555
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 71,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 9.68869305,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0116093727
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00371150603
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0183107127
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.0771929845,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00287755369
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0168760289
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0179290846
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.207374662,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0112177962
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00947290193
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0187205579
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 63,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00581524195
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0394638106
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0150824683
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00990921911
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.239937425,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0135482093
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00367178512
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 17.3662815,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00067082484
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0145426737
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0191518515
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0126225324
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.242052555,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0166171249
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00715347473
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0293989778
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 76,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0360557251
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0144275595
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 17.3662815,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00674746139
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0090025235
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0168365091
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00204530358
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0198229346
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.13892138,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0301823318
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0109769572
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0101039493
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0186441727
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00681309029
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.018479351
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0170904454
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.13892138,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0130434772
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0142166065
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0166943595
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 71,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 24.703434,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.022121558
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00276631746
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.011682516
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 44.7697449,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.145104975,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00344353355
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0231615026
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0253334474
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.13892138,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0255389307
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0144336149
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0192461144
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 19.6388435,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.032784652
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.239937425,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00556879444
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00340788253
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0220678691
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0085022524
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 65.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00568113849
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0196299683
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0135591282
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 69,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00879513845
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0146653354
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f1",
+      "split_condition": 0.680917621,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0228479467
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.000222015107
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0164854024
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 19.6388435,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0325917751
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.272480637,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0240394678
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0161054078
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0156664494
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00159886887
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.217670366,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 68,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00209733378
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0249960478
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.011735633
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0133398175
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.011337935
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00758898351
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.242052555,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0163855162
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00504751829
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "leaf": -0.016287433
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 61.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.010865299
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.0207146127
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00336644496
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 71,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0137240058
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0202201735
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 39.10326,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0201512147
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00246388931
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0384863354
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.027552668
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 61.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00838456582
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.020924842
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0031744123
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.217670366,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0163132437
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00574815972
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 72.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0125579117
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0137247657
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0195634793
+     },
+     {
+      "nodeid": 2,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.242052555,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.0149075529
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.00503306976
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0276783407
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00956776086
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.220327035,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f6",
+      "split_condition": 0.10312967,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": 0.00167263357
+       },
+       {
+        "nodeid": 4,
+        "leaf": -0.0163342226
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00897157844
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00757203624
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0272198468
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f7",
+      "split_condition": 65.5,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00276417914
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0361447223
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0125826122
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.0203513447
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00727167819
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00279632444
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0212377422
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f5",
+    "split_condition": 27.6156693,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0147920912
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0197890382
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 76,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 19.6388435,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00944373198
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0234438404
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0129896319
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.27378878,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "depth": 1,
+      "split": "f5",
+      "split_condition": 27.6156693,
+      "yes": 3,
+      "no": 4,
+      "missing": 3,
+      "children": [
+       {
+        "nodeid": 3,
+        "leaf": -0.00538432645
+       },
+       {
+        "nodeid": 4,
+        "leaf": 0.0141107962
+       }
+      ]
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0155789573
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 72.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0213536713
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.00146496191
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 61.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00706165144
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.0130438227
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f6",
+    "split_condition": 0.10312967,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": 0.00751390774
+     },
+     {
+      "nodeid": 2,
+      "leaf": -0.00845806208
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 64.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.0188314412
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0116291484
+     }
+    ]
+   },
+   {
+    "nodeid": 0,
+    "depth": 0,
+    "split": "f7",
+    "split_condition": 65.5,
+    "yes": 1,
+    "no": 2,
+    "missing": 1,
+    "children": [
+     {
+      "nodeid": 1,
+      "leaf": -0.00181854074
+     },
+     {
+      "nodeid": 2,
+      "leaf": 0.0137905348
+     }
+    ]
+   }
+  ]
+ },
+ "subject_features": {
+  "rbd_index_median": 0.0,
+  "rbd_index_spread": 0.0,
+  "event_duration_median": 0.0,
+  "event_vigor_median": 0.0,
+  "second_half_share": 0.0,
+  "nrem_rate": 33.00316122233931,
+  "nrem_periodicity": 0.3371647509578544,
+  "age": 76.0
+ }
+}

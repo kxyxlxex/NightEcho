@@ -1,0 +1,54 @@
+{
+ "stager": "gbt",
+ "nn_epochs": 15,
+ "nn_grid": [
+  {
+   "lr": 0.001,
+   "freeze": 0
+  },
+  {
+   "lr": 0.001,
+   "freeze": 1
+  },
+  {
+   "lr": 0.001,
+   "freeze": 2
+  },
+  {
+   "lr": 0.0003,
+   "freeze": 0
+  },
+  {
+   "lr": 0.0003,
+   "freeze": 1
+  },
+  {
+   "lr": 0.0003,
+   "freeze": 2
+  },
+  {
+   "lr": 0.0001,
+   "freeze": 0
+  },
+  {
+   "lr": 0.0001,
+   "freeze": 1
+  },
+  {
+   "lr": 0.0001,
+   "freeze": 2
+  }
+ ],
+ "nn_extra": false,
+ "pretrained": null,
+ "taus": [
+  0.2,
+  0.3,
+  0.4,
+  0.5,
+  0.6,
+  0.7
+ ],
+ "seed": 0,
+ "gbt_jobs": 1
+}

@@ -317,3 +317,14 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
 - Recorded Kyle's earlier decisions on n8, sdb1 and nfle25 in `qc_decisions.csv`.
 - The analysis plan was committed before any of this, and each change above
   is a dated amendment made before any Stage 1 result.
+
+### Stage 1 on CAP (pre-registered run)
+
+- After the amendments above (all before any result): bed-exit rule changed to
+  the noise floor (false exits on lab nights fell from 1,008 to 66 over 72
+  night versions), flat sleep-lab belt epochs treated as not recorded.
+- Cohort: 24 subjects (12 RBD). Splits locked before training (commit 54c7073).
+- **Primary target missed:** subject-level AUC 0.14 (95% CI 0.01-0.31) for
+  the gated model; staging kappa 0.21 with REM recall 0.34. Full write-up,
+  likely reasons and next steps: [Stage 1 results](results/stage1_cap_2026-11-26/README.md).
+- No CAP-trained model was exported to the phone.
