@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import tempfile
 import unittest
@@ -20,7 +21,8 @@ def _importable(name: str) -> bool:
 
 HAS_XGB = _importable("xgboost")
 HAS_TORCH = _importable("torch")
-HAS_TF = _importable("tensorflow")
+# tensorflow is only imported in a subprocess (it can crash next to torch)
+HAS_TF = importlib.util.find_spec("tensorflow") is not None
 
 
 class EdfReaderTests(unittest.TestCase):

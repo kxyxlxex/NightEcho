@@ -71,38 +71,35 @@ def copy_weights(state: dict, km) -> None:
 
 
 def export_stager_tflite(stager, windows: list[np.ndarray], out: Path, int8: bool = True) -> dict:
-    """convert, then compare tflite with pytorch on the given normalised windows."""
-    import tensorflow as tf
+    """convert in a tensorflow-only subprocess, then compare tflite with pytorch here."""
+    import subprocess
+    import sys
+    import tempfile
     import torch
     cfg = stager.cfg
-    km = keras_mirror(cfg, stager.n_extra)
-    copy_weights(stager.state_dict(), km)
-    conv = tf.lite.TFLiteConverter.from_keras_model(km)
-    if int8:
-        conv.optimizations = [tf.lite.Optimize.DEFAULT]
-        rep = [w[None].astype(np.float32) for w in windows[:50]]
-        conv.representative_dataset = lambda: ([r] for r in rep)
-    blob = conv.convert()
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(blob)
-    interp = tf.lite.Interpreter(model_content=blob)
-    interp.allocate_tensors()
-    i_in, i_out = interp.get_input_details()[0], interp.get_output_details()[0]
+    with tempfile.TemporaryDirectory() as d:
+        wd = Path(d)
+        np.savez(wd / "weights.npz", **{k: v.detach().cpu().numpy() for k, v in stager.state_dict().items()})
+        np.save(wd / "windows.npy", np.stack(windows).astype(np.float32))
+        (wd / "job.json").write_text(json.dumps({"seq_len": cfg.seq_len, "emb": cfg.emb, "hidden": cfg.hidden,
+                                                 "n_extra": stager.n_extra, "int8": int8, "out": str(out.resolve())}))
+        r = subprocess.run([sys.executable, "-m", "nightecho.deploy.tflite_worker", str(wd)],
+                           capture_output=True, text=True)
+        if r.returncode != 0 or not (wd / "done.json").exists():
+            raise RuntimeError(f"tflite conversion failed:\n{r.stderr[-4000:]}")
+        tfl = np.load(wd / "tflite_out.npy")
     stager.model.eval()
-    worst = 0.0
-    agree = []
-    for w in windows[:20]:
-        interp.set_tensor(i_in["index"], w[None].astype(np.float32))
-        interp.invoke()
-        a = interp.get_tensor(i_out["index"])[0]
+    worst, agree = 0.0, []
+    for a, w in zip(tfl, windows[:20]):
         with torch.no_grad():
             b = stager.model(torch.from_numpy(w[None]), torch.zeros((1, cfg.seq_len, 0)))[0].numpy()
         pa = np.exp(a - a.max(1, keepdims=True)); pa /= pa.sum(1, keepdims=True)
         pb = np.exp(b - b.max(1, keepdims=True)); pb /= pb.sum(1, keepdims=True)
         worst = max(worst, float(np.abs(pa - pb).max()))
         agree.append(float((pa.argmax(1) == pb.argmax(1)).mean()))
-    return {"path": str(out), "bytes": len(blob), "int8": int8, "max_prob_diff": worst,
+    return {"path": str(out), "bytes": out.stat().st_size, "int8": int8, "max_prob_diff": worst,
             "argmax_agreement": float(np.mean(agree)) if agree else float("nan")}
 
 
