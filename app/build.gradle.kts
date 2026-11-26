@@ -42,7 +42,12 @@ android {
         buildConfig = true
     }
     androidResources { noCompress += listOf("tflite") }
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.all {
+            it.testLogging { events("passed", "skipped", "failed") }
+        }
+    }
 }
 
 dependencies {

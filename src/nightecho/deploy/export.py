@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -85,10 +86,12 @@ def export_stager_tflite(stager, windows: list[np.ndarray], out: Path, int8: boo
         np.save(wd / "windows.npy", np.stack(windows).astype(np.float32))
         (wd / "job.json").write_text(json.dumps({"seq_len": cfg.seq_len, "emb": cfg.emb, "hidden": cfg.hidden,
                                                  "n_extra": stager.n_extra, "int8": int8, "out": str(out.resolve())}))
+        env = {**os.environ, "TF_CPP_MIN_LOG_LEVEL": "2", "CUDA_VISIBLE_DEVICES": "-1"}
         r = subprocess.run([sys.executable, "-m", "nightecho.deploy.tflite_worker", str(wd)],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         if r.returncode != 0 or not (wd / "done.json").exists():
-            raise RuntimeError(f"tflite conversion failed:\n{r.stderr[-4000:]}")
+            tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-40:])
+            raise RuntimeError(f"tflite conversion failed (exit {r.returncode}):\n{tail}")
         tfl = np.load(wd / "tflite_out.npy")
     stager.model.eval()
     worst, agree = 0.0, []
