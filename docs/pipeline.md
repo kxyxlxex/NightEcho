@@ -121,3 +121,21 @@ and was left for after Android works.
    only 31 non-narcolepsy records and explicit tibialis labels in 4. The 103-subject
    Stage 1 in the proposal is not yet supported by the data; the pipeline runs
    on whatever `cohort.csv` includes.
+7. **rbd10 and rbd11 are one recording.** Their EDFs on PhysioNet are
+   byte-identical with different hypnograms; only rbd10 is used.
+8. **Declared vs stored digital range.** Many CAP headers declare a narrow
+   digital range but store the full 16-bit range with the same scale. Only
+   values at -32768 or 32767 are clipping.
+9. **Hypnogram phase.** ins3's scoring is 10 s off the 30 s grid and rbd14's
+   starts 30 s before its EDF; `cap_data.aligned_grid` handles both.
+10. **Bed exits on real nights.** "Below 10% of the usual level" fired about 14
+    times per lab night; "below 1.5x the noise floor" fires about once, and
+    still catches every simulated exit within about 6 s.
+11. **Sleep-lab belt failures.** Clipped or flat belt epochs are treated as not
+    recorded (no labels, no index time) and filled with typical breathing so
+    the simulated person does not look like they left the bed.
+12. **Remaining breathing limit.** During very shallow breathing the circle fit
+    is ill-conditioned and the chain falls back to the moving-average residual,
+    which inflates depth. Breath shape and rate stay right (per-epoch r >= 0.95
+    on 71 of 72 night versions) but whole-night r drops below 0.9 on some nights.
+    A range-folded bed partner can also take the lock for a while.
