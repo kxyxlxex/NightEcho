@@ -167,7 +167,8 @@ def cmd_download_p18(args):
     for rec in recs:
         if (out / f"p18-{rec}.npz").exists():
             continue
-        folder = p18_download(rec, raw)
+        from .datasets.cap_data import retry
+        folder = retry(lambda: p18_download(rec, raw))
         try:
             load_p18(folder).save(out / f"p18-{rec}.npz")
             print("saved", rec, flush=True)

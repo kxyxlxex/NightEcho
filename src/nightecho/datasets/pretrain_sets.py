@@ -80,7 +80,9 @@ def load_p18(folder: Path) -> PsgNight:
     import wfdb
     folder = Path(folder)
     rec = folder.name
-    r = wfdb.rdrecord(str(folder / rec))
+    hdr = wfdb.rdheader(str(folder / rec))
+    want = [n for n in hdr.sig_name if n.upper() in ("CHEST", "ABD", "AIRFLOW")]
+    r = wfdb.rdrecord(str(folder / rec), channel_names=want)
     names = [n.upper() for n in r.sig_name]
     stages = p18_stages(folder / f"{rec}-arousal.mat", r.fs)
     n_ep = len(stages)
