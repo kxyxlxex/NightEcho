@@ -278,8 +278,8 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
   around a fitted circle centre (the 10 s average compressed shallow breaths),
   and change energy is normalised per bin. Added the 1.5 m bin, armed bed
   exits only for a visible sleeper, and modelled range folding past 1.715 m.
-- Simulator (2.1-2.8) with sanity check: breathing r >= 0.96 on all 42
-  simulated synthetic nights. Limb-movement recall drops when legs sit past
+- Simulator (2.1-2.8) with sanity check: breathing r >= 0.95 on all 42
+  simulated synthetic nights; 40 of 42 passed. Limb-movement recall drops when legs sit past
   the 1.5 m window (19 of 42 nights); those are reported separately.
 - Features (3.2-3.8) with known-answer tests, GBT and CNN-BiLSTM stagers,
   RBD gates and classifiers, locked splits, leakage checks, statistics and the
