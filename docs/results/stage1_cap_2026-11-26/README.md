@@ -85,7 +85,7 @@ subject (`staging_check_*.json`):
 
 | stager | kappa | REM recall | REM recall, RBD | REM recall, healthy |
 |---|---|---|---|---|
-| gradient-boosted (Stage 1) | 0.21 | 0.34 | 0.29 | n/a |
+| gradient-boosted (Stage 1) | 0.21 | 0.34 | 0.29 | 0.34 |
 | CNN-BiLSTM from scratch | 0.13 | 0.35 | 0.30 | 0.61 |
 | CNN-BiLSTM pre-trained, no fine-tuning | 0.17 | 0.37 | 0.30 | 0.50 |
 | CNN-BiLSTM pre-trained + fine-tuned | 0.22 | 0.35 | 0.25 | 0.75 |
