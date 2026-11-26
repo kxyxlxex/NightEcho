@@ -134,3 +134,10 @@ lab nights it stays far above it (1st percentile 5.2x). The rule is now "below
 1.5x the noise floor for 5 s"; simulated trials still catch 100% of exits with
 a median alert of about 6 s. This is label-free sensor processing (no RBD labels
 were used) and it changes when breathing is tracked, so it is fixed before Stage 1.
+
+### 2026-11-26 (flat belts), still before any Stage 1 run
+
+Some CAP chest belts go flat for stretches (12% of ins3's epochs have a belt
+spread under 10% of the night's median), which made the simulated sleeper stop
+breathing. Epochs whose belt spread is under 10% of the night's median are now
+treated as not recorded, exactly like clipped epochs. Label-free; fixed before Stage 1.

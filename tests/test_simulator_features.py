@@ -114,3 +114,14 @@ class MissingBeltTests(unittest.TestCase):
         self.assertGreater(np.ptp(gap), 4.0)
         f = np.fft.rfftfreq(len(gap), 0.1)
         self.assertAlmostEqual(f[np.argmax(np.abs(np.fft.rfft(gap)))], 0.3, delta=0.02)
+
+
+class FlatBeltTests(unittest.TestCase):
+    def test_flat_and_clipped_epochs_are_not_recorded(self):
+        from nightecho.sim.psg2sonar import unusable_belt_epochs
+        t = np.arange(20 * 300) / 10.0
+        belt = np.sin(2 * np.pi * 0.25 * t)
+        belt[3 * 300:4 * 300] = 0.001 * belt[3 * 300:4 * 300]   # detached belt
+        belt[7 * 300 + 5] = np.nan                               # clipped sample
+        m = unusable_belt_epochs(belt, 20)
+        self.assertEqual(np.flatnonzero(m).tolist(), [3, 7])

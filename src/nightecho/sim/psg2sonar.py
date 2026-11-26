@@ -109,6 +109,19 @@ def typical_rate_hz(z: np.ndarray, fs: float = FS) -> float:
     return float(f[band][np.argmax(pxx[band])]) if band.any() else 0.25
 
 
+def unusable_belt_epochs(thorax: np.ndarray, n_epochs: int, fs: float = FS, flat_frac: float = 0.1) -> np.ndarray:
+    """epochs where the sleep-lab belt is missing (clipped, nan) or flat (std under 10% of
+    the night's median epoch std, a detached or dropped-out belt). label-free."""
+    n = int(EPOCH_S * fs)
+    x = np.asarray(thorax[: n_epochs * n], dtype=float).reshape(n_epochs, n)
+    missing = np.isnan(x).any(axis=1)
+    sd = np.nanstd(np.where(np.isnan(x), np.nan, x), axis=1)
+    ok = ~missing & np.isfinite(sd)
+    if ok.any():
+        missing |= sd < flat_frac * np.median(sd[ok])
+    return missing
+
+
 def _upsample(x10: np.ndarray, factor: int) -> np.ndarray:
     return signal.resample_poly(x10, factor, 1, padtype="line")
 
@@ -158,7 +171,10 @@ class RangeMapSimulator:
         up = int(round(self.fps / night.fs))
         n10 = night.n_samples
         self.n_frames = n10 * up
-        chest_mm = chest_displacement_mm(night.thorax[:n10], params.depth_mm, night.fs)
+        belt = np.asarray(night.thorax[:n10], dtype=float).copy()
+        self.missing = unusable_belt_epochs(belt, night.n_epochs, night.fs)
+        belt[np.repeat(self.missing, int(EPOCH_S * night.fs))[:n10]] = np.nan
+        chest_mm = chest_displacement_mm(belt, params.depth_mm, night.fs)
         lms = detect_limb_movements(night.tib_left, night.tib_right, night.fs)
         leg, chest_dist, injected = _lm_motion(lms, self.n_frames, self.fps, rng)
         self.r_chest = params.chest_range_m + _upsample(chest_mm / 1000.0, up)[: self.n_frames] + chest_dist
@@ -345,9 +361,8 @@ def simulate(night: PsgNight, version: int, cfg: SonarConfig = ADULT,
     exits = pd.DataFrame([asdict(e) for e in out.exits],
                          columns=["alert_s", "motion_end_s", "presence", "threshold", "lock_bin"])
     n10 = night.n_samples
-    # epochs where the sleep-lab belt was clipped or absent are treated as not recorded
-    th = np.asarray(night.thorax[:n10], dtype=float)
-    missing = np.isnan(th.reshape(night.n_epochs, -1)).any(axis=1)
+    # epochs where the sleep-lab belt was clipped, absent or flat are treated as not recorded
+    missing = sim.missing
     return SimNight(
         subject_id=night.subject_id, record_id=night.record_id, dataset=night.dataset,
         diagnosis=night.diagnosis, version=version, stages=night.stages.copy(),
