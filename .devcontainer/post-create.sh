@@ -6,6 +6,7 @@ python -m pip install --user --upgrade pip pipx
 python -m pipx install "poetry>=2.0"
 export PATH="$HOME/.local/bin:$PATH"
 poetry config virtualenvs.in-project true
+poetry check --lock >/dev/null 2>&1 || poetry lock
 poetry install --extras "pretrain dev"
 echo
 echo "python environment ready: poetry run pytest -q"
