@@ -109,3 +109,24 @@ class MissingEpochTests(unittest.TestCase):
         f = night_features(b, p_rem, p_wake, [], np.full(n_ep * 30, 10), np.ones(n_ep * 300), usable=usable)
         self.assertEqual(f["n_kept"], 1)
         self.assertAlmostEqual(f["rem_hours"], 200 * 30 / 3600)
+
+
+class RailTests(unittest.TestCase):
+    def test_only_16_bit_limits_count_as_clipping(self):
+        import struct
+        from nightecho.datasets.edf import read_channels
+        # declared digital range +-3276 (as in many cap headers), stored values use the full 16 bits
+        fixed = ["0", "", "", "01.01.26", "23.59.30", "512", "", "2", "1", "1"]
+        widths = [8, 80, 80, 8, 8, 8, 44, 8, 8, 4]
+        head = b"".join(v.encode().ljust(w) for v, w in zip(fixed, widths))
+        fields = [(["DX1-DX2"], 16), ([""], 80), (["uV"], 8), (["-100"], 8), (["100"], 8), (["-3276"], 8),
+                  (["3276"], 8), ([""], 80), (["4"], 8), ([""], 32)]
+        head += b"".join(v.encode().ljust(w) for vs, w in fields for v in vs)
+        data = struct.pack("<4h", 5000, -3276, 32767, 0) + struct.pack("<4h", -32768, 10, 20, 30)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "x.edf"
+            p.write_bytes(head + data)
+            ch, _ = read_channels(p, ["DX1-DX2"])
+        c = ch["DX1-DX2"]
+        self.assertEqual(c.rail.tolist(), [False, False, True, False, True, False, False, False])
+        self.assertAlmostEqual(c.data[0], 5000 * 200 / 6552, places=6)

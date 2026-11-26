@@ -66,7 +66,10 @@ def read_channels(path: Path, labels: list[str], allow_uncalibrated: bool = Fals
             if not allow_uncalibrated:
                 raise ValueError(f"invalid EDF calibration for {label}")
             lo, hi, dmin, dmax, unit = -32768.0, 32767.0, -32768, 32767, "digital counts"
-        rail = (dig <= max(dmin, -32768)) | (dig >= min(dmax, 32767))
+        # saturation happens at the 16-bit storage limits. many cap headers declare a
+        # narrower digital range (for example +-3276) while storing the full range with
+        # the same scale, so values past the declared range are not clipping
+        rail = (dig <= -32768) | (dig >= 32767)
         data = lo + (dig - dmin) * (hi - lo) / (dmax - dmin)
         out[label] = Channel(label, unit, float(counts[i] / duration), data, ok, rail, (hi - lo) / (dmax - dmin))
     return out, header

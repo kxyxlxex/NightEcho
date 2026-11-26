@@ -110,3 +110,15 @@ had been fitted on CAP data and no outcome had been looked at.
 4. **Leg channels.** DX/SX channels were approved as tibialis EMG from
    `leg_channel_evidence.csv` (recorded in `channel_overrides.csv`); nfle33's
    candidates are not EMG-like and it is excluded.
+
+### 2026-11-26 (later the same day), still before any Stage 1 run
+
+**Correction to amendment 1.** The clipping counts above came from a bug: the
+detector treated any value past a channel's *declared* digital range as
+clipped. Many CAP headers declare a narrower range (for example +-3276) while
+storing the full 16-bit range with the same scale, so ordinary EMG bursts and
+large breaths were flagged and masked. Clipping now means a stored value at the
+16-bit limits (-32768 or 32767). All 31 records are re-downloaded and
+re-preprocessed with the fix before the cohort is fixed. The rules themselves
+(clipped epochs not recorded, at least 4 h of clean scored epochs; legs clipped
+in at most 20% of epochs) are unchanged.
