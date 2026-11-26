@@ -26,6 +26,41 @@ P18_STAGES = ("wake", "nonrem1", "nonrem2", "nonrem3", "rem")
 NSRR_STAGE = {"0": 0, "1": 1, "2": 2, "3": 3, "4": 3, "5": 4}
 
 
+def p18_records() -> list[str]:
+    from urllib.request import urlopen
+    with urlopen(f"{P18_URL}/RECORDS", timeout=60) as r:
+        return [line.strip().rstrip("/") for line in r.read().decode().splitlines() if line.strip()]
+
+
+def p18_files(rec: str) -> list[str]:
+    return [f"{rec}/{rec}.hea", f"{rec}/{rec}.mat", f"{rec}/{rec}-arousal.mat"]
+
+
+def p18_size(rec: str) -> int:
+    from urllib.request import Request, urlopen
+    total = 0
+    for name in p18_files(rec):
+        with urlopen(Request(f"{P18_URL}/{name}", method="HEAD"), timeout=60) as r:
+            total += int(r.headers["Content-Length"])
+    return total
+
+
+def p18_download(rec: str, dest: Path) -> Path:
+    from urllib.request import urlopen
+    folder = Path(dest) / rec
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in p18_files(rec):
+        out = Path(dest) / name
+        if out.exists():
+            continue
+        tmp = out.with_suffix(out.suffix + ".part")
+        with urlopen(f"{P18_URL}/{name}", timeout=120) as r, open(tmp, "wb") as f:
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+        tmp.replace(out)
+    return folder
+
+
 def p18_stages(arousal_mat: Path, fs: float = 200.0) -> np.ndarray:
     import h5py
     with h5py.File(arousal_mat, "r") as f:

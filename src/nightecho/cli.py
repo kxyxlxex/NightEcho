@@ -154,6 +154,28 @@ def cmd_datacard(args):
     print("saved", data_card(cohort, nights, _p(args.out)))
 
 
+def cmd_download_p18(args):
+    """1.7: stream physionet 2018 training nights (download, preprocess, delete)."""
+    import shutil
+    from .datasets.pretrain_sets import load_p18, p18_download, p18_records, p18_size
+    recs = p18_records()[: args.limit]
+    est = p18_size(recs[0]) * len(recs)
+    print(f"{len(recs)} records, about {est / 1e9:.0f} GB to stream (disk use stays near one record)")
+    if not args.yes and input("download? [y/N] ").strip().lower() != "y":
+        sys.exit("cancelled")
+    raw, out = _p("data/raw/physionet2018"), _p(args.out)
+    for rec in recs:
+        if (out / f"p18-{rec}.npz").exists():
+            continue
+        folder = p18_download(rec, raw)
+        try:
+            load_p18(folder).save(out / f"p18-{rec}.npz")
+            print("saved", rec, flush=True)
+        except Exception as e:
+            print(rec, "failed:", e, flush=True)
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def cmd_pretrain_prep(args):
     from .datasets.pretrain_sets import load_mesa, load_p18
     out = _p(args.out)
@@ -322,6 +344,17 @@ def cmd_report(args):
             "delong": s["delong_full_vs_motion"], "rbd_trap": s["rbd_trap"]})
 
 
+def cmd_final_model(args):
+    import torch
+    from .pipeline.final import chosen_setting, train_final
+    from .pipeline.store import SimStore
+    store = SimStore(_p(args.sim), _p(args.features))
+    pre = torch.load(_p(args.pretrained), map_location="cpu") if args.pretrained else None
+    card = train_final(store, _subjects_from_store(store), _p(args.assets),
+                       chosen_setting(_p(args.results) if args.results else None), args.nn_epochs, pre)
+    _print(card)
+
+
 def cmd_scripted(args):
     from .sim.scripted import evaluate
     rows = []
@@ -438,6 +471,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("datacard", cmd_datacard, "1.8: data card")
     p.add_argument("--input", default="data/processed/cap")
     p.add_argument("--out", default="docs/data-card-generated.md")
+    p = add("download-p18", cmd_download_p18, "1.7: stream physionet 2018 pre-training nights (asks first)")
+    p.add_argument("--limit", type=int, default=200)
+    p.add_argument("--yes", action="store_true")
+    p.add_argument("--out", default="data/processed/pretrain")
     p = add("pretrain-prep", cmd_pretrain_prep, "1.7: preprocess physionet 2018 or mesa nights")
     p.add_argument("--p18")
     p.add_argument("--mesa")
@@ -492,6 +529,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--results", default="reports/stage1")
     p.add_argument("--synthetic", action="store_true")
     p.add_argument("--n-boot", type=int, default=2000)
+    p = add("final-model", cmd_final_model, "8.7: train the phone's stager and rbd model on everyone and export them")
+    p.add_argument("--sim", default="data/sim/cap")
+    p.add_argument("--features", default="data/features/cap")
+    p.add_argument("--results", help="stage 1 results folder (picks the most chosen nn setting)")
+    p.add_argument("--pretrained")
+    p.add_argument("--nn-epochs", type=int, default=15)
+    p.add_argument("--assets", default="app/src/main/assets")
     p = add("scripted", cmd_scripted, "o5 check on simulated scripted bedroom trials")
     p.add_argument("--sessions", type=int, default=6)
     p = add("chirp-wav", cmd_chirp, "8.1: looping chirp wav")

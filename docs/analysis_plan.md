@@ -1,13 +1,24 @@
-# Stage 1 analysis plan (DRAFT, step 7.3)
+# Stage 1 analysis plan (step 7.3)
 
-**Status: draft written before any CAP training run. The team must review it,
-fill in the date and cohort below, commit it, and optionally post it on OSF
-before the final runs. Do not edit it after seeing results; record any change
-as a dated amendment at the bottom.**
+**Status: committed 2026-11-26, before any Stage 1 run on CAP data. Do not
+edit it after seeing results; record any change as a dated amendment at the
+bottom. Posting this file on OSF adds a public timestamp.**
 
-- Date committed: ____
+- Date committed: 2026-11-26
 - Splits file and lock: `data/metadata/splits.json`, sha-256 in `splits.lock` (`nightecho splits --lock`)
-- Cohort: the records marked `include` in `data/metadata/cohort.csv` (`nightecho cohort`), with every exclusion and reason in the data card
+- Records downloaded: the 31 non-narcolepsy CAP records whose headers have a
+  clearly labelled chest belt (Kyle's header audit, 2026-11-01).
+- Cohort: the records marked `include` in `data/metadata/cohort.csv`
+  (`nightecho cohort`), with every exclusion and reason in the data card. A
+  record is included when it has (1) a chest belt that is clipped in at most
+  20% of epochs, spans at least 10 digital counts per epoch (median) and, when
+  an abdomen belt exists, agrees with it (median band correlation >= 0.5);
+  (2) at least one usable leg EMG: labelled tibialis, or a generic DX/SX
+  channel that a team member approved from `data/metadata/leg_channel_evidence.csv`
+  and recorded in `data/metadata/channel_overrides.csv`, with valid calibration
+  and clipping in at most 20% of epochs; and (3) no exclusion recorded in
+  `data/metadata/qc_decisions.csv` (Kyle's n8, sdb1 and nfle25 reviews).
+- Three simulated versions per night (`nightecho simulate --versions 3 --cohort ...`).
 
 ## Primary outcome
 
@@ -47,12 +58,16 @@ labelled exploratory.
 
 ## Model settings fixed in advance
 
-- Stager: CNN + bidirectional LSTM, 120-epoch windows with 50% overlap,
-  class-weighted cross-entropy, pre-trained on simulated PhysioNet 2018 or
-  MESA nights; inner grid of 3 learning rates (1e-3, 3e-4, 1e-4) x 3 freeze
-  depths (none, CNN, CNN + fusion), chosen by inner-fold kappa;
-  temperature scaling fitted on inner-fold out-of-fold logits.
-- Baseline stager: gradient-boosted trees on epoch features (reported, not primary).
+- Primary stager: gradient-boosted trees on the epoch features (proposal step
+  4.1), class weighted, 300 trees, depth 5, learning rate 0.05; temperature
+  scaling fitted on inner-fold out-of-fold logits. Chosen as primary because
+  the full neural grid (3,708 fits) needs GPU time and a pre-training set that
+  is not yet downloaded; the decision was made before any CAP result.
+- Secondary stager (run on a GPU notebook when available, reported
+  separately): CNN + bidirectional LSTM, 120-epoch windows with 50% overlap,
+  class-weighted cross-entropy, pre-trained on simulated PhysioNet 2018 or MESA
+  nights; inner grid of 3 learning rates (1e-3, 3e-4, 1e-4) x 3 freeze depths
+  (none, CNN, CNN + fusion), chosen by inner-fold kappa.
 - REM gate threshold tau: chosen on training subjects only from
   {0.2, 0.3, ..., 0.7} by the AUC of the raw nightly index.
 - RBD classifiers: L2 logistic regression and XGBoost (200 trees, depth 2),
