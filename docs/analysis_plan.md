@@ -122,3 +122,15 @@ large breaths were flagged and masked. Clipping now means a stored value at the
 re-preprocessed with the fix before the cohort is fixed. The rules themselves
 (clipped epochs not recorded, at least 4 h of clean scored epochs; legs clipped
 in at most 20% of epochs) are unchanged.
+
+### 2026-11-26 (bed-exit rule), still before any Stage 1 run
+
+On simulated sonar from the 72 CAP night versions the proposal's bed-exit
+rule (sleeper zone below 10% of its usual level for 5 s after a large movement)
+fired about 14 times a night, though lab patients stay in bed: breathing depth
+swings 10x or more across a night. After a real exit the zone falls to the noise
+floor (1.0-1.05x noise in simulated trials), while after in-bed movements on
+lab nights it stays far above it (1st percentile 5.2x). The rule is now "below
+1.5x the noise floor for 5 s"; simulated trials still catch 100% of exits with
+a median alert of about 6 s. This is label-free sensor processing (no RBD labels
+were used) and it changes when breathing is tracked, so it is fixed before Stage 1.

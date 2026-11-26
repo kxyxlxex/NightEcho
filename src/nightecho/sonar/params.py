@@ -51,8 +51,11 @@ class SonarConfig:
     presence_window_s: int = 5
     bed_exit_empty_s: int = 5
     bed_exit_search_s: int = 60
-    empty_noise_k: float = 3.0
-    empty_occupied_frac: float = 0.1
+    # "empty" means the sleeper zone sits at the noise floor. a rule relative to the
+    # usual level (10% of it) fired about 14 times a night on real lab nights,
+    # because breathing depth swings 10x or more; real exits fall to 1.0-1.05x noise
+    empty_noise_k: float = 1.5
+    empty_occupied_frac: float = 0.0
     occupied_tau_s: float = 120.0
     # bed exits are armed only once the sleeper has been seen this far above noise
     exit_arm_k: float = 5.0
