@@ -2,3 +2,5 @@ record_id,decision,reason,source
 n8,exclude,chest belt agrees poorly with abdomen (median band correlation 0.44; low excursion),Kyle's n8 respiratory review 2026-11-23 (docs/notebook.md)
 sdb1,exclude,leg channels have invalid calibration fields and hit the 16-bit storage limits in 5% of samples,Kyle's sdb1 review 2026-11-23 (docs/notebook.md)
 nfle25,exclude,respiratory channels share rapid fluctuations; cause unresolved so the whole respiratory recording is held,Kyle's nfle25 review 2026-11-23 (docs/notebook.md)
+rbd11,exclude,edf is byte-identical to rbd10.edf (same sha-256) with a different hypnogram; kept rbd10 (lower number) to avoid one night appearing twice,found by nightecho 2026-11-26 before any stage 1 result
+nfle33,exclude,leg candidates are not emg-like (under 10% of power above 20 Hz),leg_channel_evidence.csv 2026-11-26

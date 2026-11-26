@@ -1,1 +1,48 @@
 record_id,standard_name,label,verified_by,note
+ins1,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+ins1,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+ins8,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+ins8,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+ins9,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+ins9,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+n1,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+n1,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+nfle31,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+nfle31,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+plm4,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+plm4,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+plm8,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+plm8,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+plm10,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+plm10,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd1,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd1,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd3,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd3,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd4,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd4,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd5,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd5,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd6,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd6,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd7,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd7,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd8,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd8,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd10,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd10,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd12,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd12,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd13,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd13,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd14,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+rbd14,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+sdb2,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+sdb2,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+sdb3,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+sdb3,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+sdb4,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+sdb4,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat
+ins3,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat; other side not emg-like or missing
+plm5,tib_right,DX1-DX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat; other side not emg-like or missing
+rbd16,tib_left,SX1-SX2,a1vgit 2026-11-26,emg-like in leg_channel_evidence.csv (>=30% power above 20 Hz; bursty; >=100 Hz); approved in chat; other side not emg-like or missing
