@@ -68,7 +68,7 @@ def cmd_download(args):
     names = [f"{r}.{ext}" for r in recs for ext in ("edf", "txt")]
     sizes = {n: remote_size(n) for n in names}
     total = sum(sizes.values())
-    print(f"{len(recs)} records, {len(names)} files, {total / 1e9:.2f} GB")
+    print(f"{len(recs)} records, {len(names)} files, {total / 1e9:.2f} GB", flush=True)
     if not args.yes and input("download? [y/N] ").strip().lower() != "y":
         sys.exit("cancelled")
     for n in names:

@@ -130,3 +130,18 @@ class RailTests(unittest.TestCase):
         c = ch["DX1-DX2"]
         self.assertEqual(c.rail.tolist(), [False, False, True, False, True, False, False, False])
         self.assertAlmostEqual(c.data[0], 5000 * 200 / 6552, places=6)
+
+
+class RetryTests(unittest.TestCase):
+    def test_retries_then_succeeds(self):
+        from urllib.error import URLError
+        calls = []
+
+        def flaky():
+            calls.append(1)
+            if len(calls) < 3:
+                raise URLError("handshake timed out")
+            return "ok"
+        with patch("time.sleep"):
+            self.assertEqual(cap_data.retry(flaky), "ok")
+        self.assertEqual(len(calls), 3)

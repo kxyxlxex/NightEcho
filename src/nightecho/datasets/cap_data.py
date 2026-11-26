@@ -83,8 +83,10 @@ def checksums(raw: Path = RAW) -> dict[str, str]:
     path = raw / "SHA256SUMS.txt"
     if not path.exists():
         raw.mkdir(parents=True, exist_ok=True)
-        with urlopen(f"{BASE_URL}/SHA256SUMS.txt", timeout=60) as r:
-            path.write_bytes(r.read())
+        def get():
+            with urlopen(f"{BASE_URL}/SHA256SUMS.txt", timeout=60) as r:
+                return r.read()
+        path.write_bytes(retry(get))
     out = {}
     for line in path.read_text().splitlines():
         if line.strip():
@@ -93,10 +95,25 @@ def checksums(raw: Path = RAW) -> dict[str, str]:
     return out
 
 
+def retry(fn, tries: int = 6, wait_s: float = 5.0):
+    """run fn, retrying network errors with growing waits (physionet times out now and then)."""
+    import time
+    from urllib.error import URLError
+    for k in range(tries):
+        try:
+            return fn()
+        except (URLError, TimeoutError, ConnectionError, OSError) as e:
+            if k == tries - 1:
+                raise
+            print(f"network error ({e}); retrying in {wait_s * (k + 1):.0f} s", flush=True)
+            time.sleep(wait_s * (k + 1))
+
+
 def remote_size(name: str) -> int:
-    req = Request(f"{BASE_URL}/{name}", method="HEAD")
-    with urlopen(req, timeout=60) as r:
-        return int(r.headers["Content-Length"])
+    def head():
+        with urlopen(Request(f"{BASE_URL}/{name}", method="HEAD"), timeout=60) as r:
+            return int(r.headers["Content-Length"])
+    return retry(head)
 
 
 def sha256(path: Path) -> str:
@@ -113,12 +130,15 @@ def download(name: str, raw: Path = RAW, expected_sha: str | None = None) -> Pat
     if dest.exists() and (expected_sha is None or sha256(dest) == expected_sha):
         return dest
     tmp = dest.with_suffix(dest.suffix + ".part")
-    with urlopen(f"{BASE_URL}/{name}", timeout=120) as r, open(tmp, "wb") as f:
-        while True:
-            chunk = r.read(1 << 20)
-            if not chunk:
-                break
-            f.write(chunk)
+
+    def get():
+        with urlopen(f"{BASE_URL}/{name}", timeout=120) as r, open(tmp, "wb") as f:
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                f.write(chunk)
+    retry(get)
     if expected_sha is not None and sha256(tmp) != expected_sha:
         tmp.unlink()
         raise ValueError(f"checksum mismatch for {name}")
