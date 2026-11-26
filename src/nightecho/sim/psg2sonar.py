@@ -262,6 +262,7 @@ class SimNight:
     age: float = float("nan")
     sex: str = ""
     vocal: pd.DataFrame | None = None
+    missing: np.ndarray | None = None
 
     @property
     def key(self) -> str:
@@ -286,6 +287,7 @@ class SimNight:
             truth_partner_lm=np.asarray(self.truth_partner_lm, dtype=np.float64).reshape(-1, 4),
             truth_pets=np.asarray(self.truth_pets, dtype=np.float64).reshape(-1, 2),
             info=np.frombuffer(json.dumps(info).encode(), dtype=np.uint8),
+            missing=np.zeros(len(self.stages), bool) if self.missing is None else self.missing.astype(bool),
         )
         for name, df in (("bursts", self.bursts), ("exits", self.exits), ("vocal", self.vocal)):
             if df is not None:
@@ -314,7 +316,8 @@ class SimNight:
                 presence=z["presence"].astype(np.float64), state=z["state"].astype(np.int8),
                 bursts=table("bursts"), exits=table("exits"), vocal=table("vocal"),
                 truth_chest_mm=z["truth_chest_mm"].astype(np.float64), truth_lm=z["truth_lm"],
-                truth_partner_lm=z["truth_partner_lm"], truth_pets=z["truth_pets"], **info,
+                truth_partner_lm=z["truth_partner_lm"], truth_pets=z["truth_pets"],
+                missing=z["missing"].astype(bool) if "missing" in z.files else np.zeros(len(z["stages"]), bool), **info,
             )
 
 
@@ -330,6 +333,9 @@ def simulate(night: PsgNight, version: int, cfg: SonarConfig = ADULT,
     exits = pd.DataFrame([asdict(e) for e in out.exits],
                          columns=["alert_s", "motion_end_s", "presence", "threshold", "lock_bin"])
     n10 = night.n_samples
+    # epochs where the sleep-lab belt was clipped or absent are treated as not recorded
+    th = np.asarray(night.thorax[:n10], dtype=float)
+    missing = np.isnan(th.reshape(night.n_epochs, -1)).any(axis=1)
     return SimNight(
         subject_id=night.subject_id, record_id=night.record_id, dataset=night.dataset,
         diagnosis=night.diagnosis, version=version, stages=night.stages.copy(),
@@ -338,7 +344,7 @@ def simulate(night: PsgNight, version: int, cfg: SonarConfig = ADULT,
         bursts=out.burst_table(), exits=exits, params=asdict(params),
         truth_chest_mm=sim.truth.chest_mm, truth_lm=sim.truth.lm_events,
         truth_partner_lm=sim.truth.partner_lm_events, truth_pets=sim.truth.pet_events,
-        start_clock_s=night.start_clock_s, age=night.age, sex=night.sex,
+        start_clock_s=night.start_clock_s, age=night.age, sex=night.sex, missing=missing,
     )
 
 

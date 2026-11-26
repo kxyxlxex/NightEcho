@@ -14,7 +14,7 @@ from . import breathing, disturbance, movement, vocal
 from .context import context_features
 
 FS = 10.0
-ID_COLUMNS = ["subject_id", "version", "epoch", "diagnosis", "dataset", "stage", "target"]
+ID_COLUMNS = ["subject_id", "version", "epoch", "diagnosis", "dataset", "stage", "target", "sig_missing"]
 
 
 def night_features(sim: SimNight) -> tuple[pd.DataFrame, list[dict]]:
@@ -46,7 +46,12 @@ def night_features(sim: SimNight) -> tuple[pd.DataFrame, list[dict]]:
         "diagnosis": sim.diagnosis, "dataset": sim.dataset,
         "stage": sim.stages.astype(int), "target": to_three_class(sim.stages).astype(int),
     })
-    return pd.concat([ids, df], axis=1), events
+    out = pd.concat([ids, df], axis=1)
+    miss = np.zeros(n_ep, bool) if sim.missing is None else np.asarray(sim.missing, bool)[:n_ep]
+    out["sig_missing"] = miss.astype(float)
+    # not-recorded epochs never train or score the stager
+    out.loc[miss, "target"] = -1
+    return out, events
 
 
 def feature_columns(df: pd.DataFrame) -> list[str]:

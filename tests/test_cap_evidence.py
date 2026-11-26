@@ -61,7 +61,7 @@ class CohortTests(unittest.TestCase):
                     "qc": {"thorax_rail_epoch_frac": 0.0, "thorax_p2p_counts": 200.0, "chest_abdomen_agreement": 0.9,
                            "tib_left_calibrated": True, "tib_left_rail_epoch_frac": 0.0,
                            "tib_right_calibrated": True, "tib_right_rail_epoch_frac": 0.5}}
-            PsgNight("rbd1", "rbd1", "cap", "rbd", np.zeros(10, np.int8), thorax=np.zeros(3000), meta=meta).save(d / "rbd1.npz")
+            PsgNight("rbd1", "rbd1", "cap", "rbd", np.full(600, 2, np.int8), thorax=np.zeros(180000), meta=meta).save(d / "rbd1.npz")
             empty = d / "none.csv"
             with patch.object(cap_data, "overrides", return_value={}):
                 c = cap_data.cohort_table(d / "audit.csv", qc_csv=empty, processed=d)
@@ -72,3 +72,40 @@ class CohortTests(unittest.TestCase):
             self.assertTrue(c["include"].iloc[0])
             # the clipped right leg is dropped, the left one is used
             self.assertEqual(c["legs_used"].iloc[0], "tib_left")
+
+
+class AlignmentTests(unittest.TestCase):
+    def _stages(self, clock):
+        return [{"onset_seconds": 0, "duration_seconds": 30.0, "stage": "rem", "clock_time": clock},
+                {"onset_seconds": 30, "duration_seconds": 30.0, "stage": "n2", "clock_time": clock}]
+
+    def test_hypnogram_starting_before_the_edf(self):
+        # rbd14: scoring starts 30 s before the recording
+        ep, off, phase = cap_data.aligned_grid(self._stages("22:10:28"),
+                                               {"recording_time": "22.10.58", "data_records": 120, "record_duration_seconds": 1})
+        self.assertEqual((off, phase), (-30, 0))
+        self.assertEqual(ep[0]["stage"], "n2")
+
+    def test_grid_follows_an_off_phase_hypnogram(self):
+        # ins3: scoring starts 10 s off the 30 s grid
+        ep, off, phase = cap_data.aligned_grid(self._stages("22:00:40"),
+                                               {"recording_time": "22.00.00", "data_records": 200, "record_duration_seconds": 1})
+        self.assertEqual(phase, 10)
+        self.assertEqual([e["stage"] for e in ep[:3]], ["unknown", "rem", "n2"])
+        self.assertEqual(ep[1]["onset_seconds"], 40)
+
+
+class MissingEpochTests(unittest.TestCase):
+    def test_not_recorded_epochs_drop_from_index(self):
+        from nightecho.rbd.index import night_features
+        n_ep = 480
+        p_rem = np.full(n_ep, 0.9)
+        p_wake = np.full(n_ep, 0.1)
+        b = pd.DataFrame({"start_s": [100.0, 7000.0], "end_s": [102.0, 7002.0], "duration_s": [2.0, 2.0],
+                          "peak_rel": [20.0, 20.0], "frac_sleeper": [0.9, 0.9], "frac_partner": [0.0, 0.0],
+                          "frac_chest": [0.5, 0.5]})
+        usable = np.ones(n_ep, bool)
+        usable[200:] = False
+        f = night_features(b, p_rem, p_wake, [], np.full(n_ep * 30, 10), np.ones(n_ep * 300), usable=usable)
+        self.assertEqual(f["n_kept"], 1)
+        self.assertAlmostEqual(f["rem_hours"], 200 * 30 / 3600)

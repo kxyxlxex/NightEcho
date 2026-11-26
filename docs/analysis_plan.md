@@ -86,4 +86,27 @@ labelled exploratory.
 
 ## Amendments
 
-(none yet)
+### 2026-11-26, after downloading and quality-checking the 31 records, before any Stage 1 run
+
+Only data-quality numbers had been computed; no stager, index or classifier
+had been fitted on CAP data and no outcome had been looked at.
+
+1. **Clipped chest-belt epochs.** 16 of 31 belts reach their storage limits in
+   more than 20% of epochs. Clipped epochs (plus 1 s either side) are already
+   masked in preprocessing, so instead of excluding whole nights they are now
+   treated as not recorded: they never train or score the stager, and they add
+   no sleep time, REM time or events to the nightly index. A night is included
+   when it has at least 4 h of scored epochs with an unclipped chest belt (the
+   same 4 h as the valid-night rule). This replaces the "clipped in at most 20%
+   of epochs" rule for the chest belt; the 20% rule still applies to legs.
+2. **Hypnogram alignment.** ins3's scoring starts 10 s off the 30 s grid and
+   rbd14's starts 30 s before its EDF; both produced zero scored epochs. The
+   label grid now follows the hypnogram's 30 s phase with a signed offset
+   (`cap_data.aligned_grid`), and the signals are trimmed by the same phase.
+   Records already on the grid are unchanged.
+3. **Duplicate recording.** rbd10.edf and rbd11.edf are byte-identical (same
+   SHA-256) with different hypnograms. rbd10 is kept and rbd11 excluded so one
+   night cannot be in both training and testing.
+4. **Leg channels.** DX/SX channels were approved as tibialis EMG from
+   `leg_channel_evidence.csv` (recorded in `channel_overrides.csv`); nfle33's
+   candidates are not EMG-like and it is excluded.

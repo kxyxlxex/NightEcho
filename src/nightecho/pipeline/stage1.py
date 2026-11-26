@@ -113,8 +113,9 @@ def _nights_table(store: SimStore, keys, probs: dict, tau: float, gates: bool) -
     for k in keys:
         sim = store.sim(*k)
         p = probs[k]
+        usable = None if sim.missing is None else ~np.asarray(sim.missing, bool)
         f = night_features(sim.bursts, p[:, 2], p[:, 0], store.disturbances(*k), sim.lock_bin, sim.motion,
-                           sim.vocal, GateConfig(tau=tau), gates=gates)
+                           sim.vocal, GateConfig(tau=tau), gates=gates, usable=usable)
         rows.append({"subject_id": k[0], "version": k[1], **f})
     return pd.DataFrame(rows)
 

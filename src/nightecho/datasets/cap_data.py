@@ -158,6 +158,38 @@ def _find(channels: list[dict], names: tuple[str, ...]) -> tuple[str, ...] | Non
     return None
 
 
+def aligned_grid(stages: list[dict], header: dict) -> tuple[list[dict], float, int]:
+    """30 s label grid that follows the hypnogram, not the edf clock.
+
+    kyle's aligned_epochs starts the grid at edf time zero and wraps the clock
+    offset into 0-24 h. two cap records break that: ins3 starts scoring 10 s off
+    the 30 s grid (every epoch straddles two scored epochs) and rbd14 starts
+    scoring 30 s before the edf does (wrapped to almost 24 h). here the offset
+    is signed and the grid starts at its 30 s phase; the signals are trimmed by
+    the same phase so epoch k still covers samples k*300 to (k+1)*300.
+    """
+    start = datetime.strptime(header["recording_time"], "%H.%M.%S")
+    first = datetime.strptime(stages[0]["clock_time"], "%H:%M:%S")
+    offset = (first - start).total_seconds() % 86400
+    if offset > 43200:
+        offset -= 86400
+    phase = int(offset % 30)
+    origin = stages[0]["onset_seconds"]
+    intervals = [(r["onset_seconds"] - origin + offset, r["onset_seconds"] - origin + offset + r["duration_seconds"],
+                  r["stage"]) for r in stages]
+    duration = header["data_records"] * header["record_duration_seconds"]
+    epochs = []
+    onset = phase
+    while onset + 30 <= duration:
+        hits = [(a, b, st) for a, b, st in intervals if a < onset + 30 and b > onset]
+        stage = "unknown"
+        if len(hits) == 1 and hits[0][0] <= onset and hits[0][1] >= onset + 30:
+            stage = hits[0][2]
+        epochs.append({"onset_seconds": onset, "duration_seconds": 30, "stage": stage})
+        onset += 30
+    return epochs, offset, phase
+
+
 def load_night(record: str, raw: Path = RAW, age_sex: pd.DataFrame | None = None,
                allow_uncalibrated: bool = False, use_candidate_legs: bool = False) -> PsgNight:
     """read the edf, map channels, align 30 s labels (r&k to aasm), preprocess to 10 hz.
@@ -182,18 +214,19 @@ def load_night(record: str, raw: Path = RAW, age_sex: pd.DataFrame | None = None
     eeg = _find(channels, ("c4a1", "c3a2", "f4c4"))
     want = sorted({l for labs in list(sources.values()) + [chin or (), eeg or ()] for l in labs})
     chans, _ = read_channels(edf, want, allow_uncalibrated=True)
-    epochs, offset = aligned_epochs(read_stages(raw / f"{record}.txt"), header)
+    epochs, offset, phase = aligned_grid(read_stages(raw / f"{record}.txt"), header)
     stages = np.array([STAGE_CODES[e["stage"]] for e in epochs], dtype=np.int8)
     n_ep = len(stages)
 
     def combined(labs):
         a = chans[labs[0]]
+        cut = int(round(phase * a.fs))
         if len(labs) == 1:
-            return a.data, a.rail, a.fs, a.unit, a.calibrated, a.step
+            return a.data[cut:], a.rail[cut:], a.fs, a.unit, a.calibrated, a.step
         b = chans[labs[1]]
         if a.fs != b.fs or a.unit != b.unit:
             raise ValueError(f"{record}: electrodes {labs} differ in rate or unit")
-        return a.data - b.data, a.rail | b.rail, a.fs, a.unit, a.calibrated and b.calibrated, a.step
+        return (a.data - b.data)[cut:], (a.rail | b.rail)[cut:], a.fs, a.unit, a.calibrated and b.calibrated, a.step
 
     sig, qc, units, calib, raw_legs, leg_fs = {}, {}, {}, {}, {}, {}
     for name, labs in sources.items():
@@ -228,10 +261,10 @@ def load_night(record: str, raw: Path = RAW, age_sex: pd.DataFrame | None = None
             age, sex = float(hit["age"].iloc[0]), str(hit["sex"].iloc[0])
     return PsgNight(
         subject_id=record, record_id=record, dataset="cap", diagnosis=diagnosis_of(record), stages=stages,
-        start_clock_s=float(start.hour * 3600 + start.minute * 60 + start.second),
+        start_clock_s=float(start.hour * 3600 + start.minute * 60 + start.second + phase),
         age=float("nan") if age is None else age, sex=sex or "",
         meta={"missing_channels": missing, "channel_sources": {k: list(v) for k, v in sources.items()},
-              "verified": verified, "annotation_offset_s": offset, "units": units, "calibrated": calib,
+              "verified": verified, "annotation_offset_s": offset, "grid_phase_s": phase, "units": units, "calibrated": calib,
               "qc": qc, "leg_evidence": leg_ev},
         **sig,
     )
@@ -239,7 +272,7 @@ def load_night(record: str, raw: Path = RAW, age_sex: pd.DataFrame | None = None
 
 # ---------------------------------------------------------------- cohort (1.4)
 # quality rules fixed before any stage 1 run (also stated in docs/analysis_plan.md)
-QC_RULES = {"rail_epoch_max": 0.2, "thorax_counts_min": 10.0, "agreement_min": 0.5}
+QC_RULES = {"rail_epoch_max": 0.2, "thorax_counts_min": 10.0, "agreement_min": 0.5, "clean_scored_hours_min": 4.0}
 
 
 def _usable_legs(rec: str, meta: dict) -> list[str]:
@@ -276,15 +309,21 @@ def cohort_table(audit_csv: Path = META / "channel_audit.csv", age_sex: pd.DataF
             night = PsgNight.load(npz)
             meta, qc = night.meta, night.meta.get("qc", {})
             legs = _usable_legs(rec, meta)
-            row.update({"legs_used": ";".join(legs), "thorax_rail_epoch_frac": qc.get("thorax_rail_epoch_frac"),
+            clean_h = float("nan")
+            if night.thorax is not None:
+                ep = night.thorax[: night.n_epochs * 300].reshape(night.n_epochs, 300)
+                clean_h = float(((night.stages >= 0) & ~np.isnan(ep).any(axis=1)).sum() / 120.0)
+            row.update({"legs_used": ";".join(legs), "clean_scored_hours": clean_h,
+                        "thorax_rail_epoch_frac": qc.get("thorax_rail_epoch_frac"),
                         "thorax_p2p_counts": qc.get("thorax_p2p_counts"),
                         "chest_abdomen_agreement": qc.get("chest_abdomen_agreement"),
                         "scored_epochs": int((night.stages >= 0).sum())})
             if night.thorax is None:
                 reasons.append("no chest belt")
             else:
-                if qc.get("thorax_rail_epoch_frac", 0) > QC_RULES["rail_epoch_max"]:
-                    reasons.append("chest belt clipped in >20% of epochs")
+                # clipped epochs are masked as not recorded; the night needs 4 h of clean scored data
+                if not clean_h >= QC_RULES["clean_scored_hours_min"]:
+                    reasons.append(f"only {clean_h:.1f} h of scored epochs with an unclipped chest belt")
                 if qc.get("thorax_p2p_counts", np.inf) < QC_RULES["thorax_counts_min"]:
                     reasons.append("breaths span <10 digital counts")
                 agr = qc.get("chest_abdomen_agreement")

@@ -34,6 +34,8 @@ def breathing_agreement(sim: SimNight, cfg: SonarConfig = ADULT, max_lag_s: floa
     n = min(len(ref), len(est))
     ref, est = ref[:n], est[:n]
     ok = sim.quality[:n] & np.isfinite(est) & ~_burst_mask(n, sim.bursts, pad_s)
+    if sim.missing is not None:
+        ok &= ~np.repeat(np.asarray(sim.missing, bool), int(30 * FS))[:n]
     in_bed = np.repeat(sim.state == 0, int(FS))[:n]
     ok &= in_bed if len(in_bed) == n else True
     best = (-np.inf, 0)

@@ -18,13 +18,24 @@ def _rate(n: int, hours: float) -> float:
 def night_features(bursts: pd.DataFrame | None, p_rem: np.ndarray, p_wake: np.ndarray,
                    disturbances: list[dict], lock_bin_1hz: np.ndarray, motion: np.ndarray,
                    vocal: pd.DataFrame | None = None, cfg: GateConfig = GateConfig(),
-                   gates: bool = True) -> dict:
-    """one row of night-level features. with gates=False every candidate counts (o4 comparison)."""
+                   gates: bool = True, usable: np.ndarray | None = None) -> dict:
+    """one row of night-level features. with gates=False every candidate counts (o4 comparison).
+
+    usable marks recorded epochs; the rest (clipped sleep-lab belt) count as not
+    recorded: no sleep time, no rem time, and their events are dropped.
+    """
     p_rem = np.asarray(p_rem, dtype=float)
     p_wake = np.asarray(p_wake, dtype=float)
     n_ep = len(p_rem)
-    hours_total = n_ep * EPOCH_S / 3600.0
-    sleep = p_wake < 0.5
+    usable = np.ones(n_ep, bool) if usable is None else np.asarray(usable, bool)[:n_ep]
+    hours_total = usable.sum() * EPOCH_S / 3600.0
+    sleep = (p_wake < 0.5) & usable
+    if bursts is not None and len(bursts):
+        ep_b = np.minimum((bursts["start_s"].to_numpy(dtype=float) // EPOCH_S).astype(int), n_ep - 1)
+        bursts = bursts[usable[ep_b]]
+    if vocal is not None and len(vocal):
+        ep_v = np.minimum((vocal["time_s"].to_numpy(dtype=float) // EPOCH_S).astype(int), n_ep - 1)
+        vocal = vocal[usable[ep_v]]
     rem_like = sleep & (p_rem >= cfg.tau)
     nrem_like = sleep & ~rem_like
     sleep_h = sleep.sum() * EPOCH_S / 3600.0
