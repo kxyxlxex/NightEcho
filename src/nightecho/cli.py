@@ -363,6 +363,48 @@ def cmd_report(args):
             "delong": s["delong_full_vs_motion"], "rbd_trap": s["rbd_trap"]})
 
 
+def cmd_staging_check(args):
+    """exploratory: nn staging on cap sonar, zero-shot from pre-training and 4-fold fine-tuned."""
+    import torch
+    from sklearn.model_selection import StratifiedKFold
+    from .pipeline.store import SimStore
+    from .staging.evaluate import group_of, staging_report
+    from .staging.nn import NnConfig, NnStager
+    store = SimStore(_p(args.sim), _p(args.features))
+    keys = store.keys()
+    subj = _subjects_from_store(store).set_index("subject_id")
+    pre = torch.load(_p(args.pretrained), map_location="cpu") if args.pretrained else None
+
+    def evaluate(preds):
+        yt = np.concatenate([store.signals(*k)[1] for k in keys])
+        yp = np.concatenate([preds[k] for k in keys])
+        g = np.concatenate([[group_of(subj.loc[k[0], "diagnosis"])] * len(preds[k]) for k in keys])
+        rep = staging_report(yt, yp, g)
+        return {grp: {"kappa": round(v["kappa"], 3), "rem_recall": round(v["recall"]["rem"], 3)} for grp, v in rep.items()}
+
+    out = {}
+    if pre is not None:
+        zs = NnStager(NnConfig()).init(pre)
+        out["zero_shot"] = evaluate({k: zs.logits(store.signals(*k)[0]).argmax(1) for k in keys})
+        _print({"zero_shot": out["zero_shot"]})
+    subs = sorted({k[0] for k in keys})
+    y = np.array([int(subj.loc[s_, "diagnosis"] == "rbd") for s_ in subs])
+    preds = {}
+    for i, (tr, te) in enumerate(StratifiedKFold(4, shuffle=True, random_state=0).split(np.zeros(len(subs)), y)):
+        trk = store.nights_of([subs[j] for j in tr])
+        m = NnStager(NnConfig(epochs=args.epochs, lr=args.lr, freeze=args.freeze)).fit(
+            [(*store.signals(*k), None) for k in trk], pretrained_state=pre, verbose=True)
+        for k in store.nights_of([subs[j] for j in te]):
+            preds[k] = m.logits(store.signals(*k)[0]).argmax(1)
+        print(f"fold {i + 1}/4 done", flush=True)
+    out["fine_tuned_4fold"] = evaluate(preds)
+    out["settings"] = {"epochs": args.epochs, "lr": args.lr, "freeze": args.freeze, "pretrained": bool(pre)}
+    _print(out)
+    if args.out:
+        Path(_p(args.out)).parent.mkdir(parents=True, exist_ok=True)
+        Path(_p(args.out)).write_text(json.dumps(out, indent=1))
+
+
 def cmd_final_model(args):
     import torch
     from .pipeline.final import chosen_setting, train_final
@@ -549,6 +591,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--results", default="reports/stage1")
     p.add_argument("--synthetic", action="store_true")
     p.add_argument("--n-boot", type=int, default=2000)
+    p = add("staging-check", cmd_staging_check, "exploratory: nn staging on cap sonar with and without pre-training")
+    p.add_argument("--sim", default="data/sim/cap")
+    p.add_argument("--features", default="data/features/cap")
+    p.add_argument("--pretrained")
+    p.add_argument("--epochs", type=int, default=10)
+    p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--freeze", type=int, default=0)
+    p.add_argument("--out")
     p = add("final-model", cmd_final_model, "8.7: train the phone's stager and rbd model on everyone and export them")
     p.add_argument("--sim", default="data/sim/cap")
     p.add_argument("--features", default="data/features/cap")
