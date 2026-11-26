@@ -290,3 +290,30 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
 - Android app with Kotlin ports and parity tests, alert relay, CI, website,
   draft analysis plan. See [how to run every step](pipeline.md).
 
+## 2026-11-26
+
+### CAP download and channel review (approved: 31 chest-belt records, 11.8 GB streamed)
+
+- Streamed the 31 non-narcolepsy records with a labelled chest belt into the
+  Codespace: download, SHA-256 check against PhysioNet's list, preprocess to
+  10 Hz, delete the EDF. Processed nights total about 105 MB.
+- **rbd10.edf and rbd11.edf are byte-identical** (same SHA-256) but ship with
+  different hypnograms. Kept rbd10 and excluded rbd11 so one night cannot be
+  in both training and testing.
+- **Hypnogram alignment.** ins3's scoring starts 10 s off the 30 s grid and
+  rbd14's starts 30 s before its EDF (the 24 h wrap turned that into 23 h 59 m
+  30 s). Both gave zero scored epochs. `cap_data.aligned_grid` uses a signed
+  offset and the hypnogram's 30 s phase; records already on the grid are unchanged.
+- **Declared vs stored digital range.** Many headers declare a narrow digital
+  range (rbd3 legs: +-3276 for +-100 uV) but store the full 16-bit range with
+  the same 0.0305 uV per count. Counting values past the declared range as
+  clipping masked ordinary EMG bursts and big breaths. Clipping now means a
+  stored value at -32768 or 32767. Re-downloaded and re-preprocessed all 31.
+- **Leg channels.** Built `nightecho legs`: power above 20 Hz, envelope
+  burstiness and comparison with chin EMG and EEG. DX/SX channels look like
+  EMG in nearly every record (median about 70% of power above 20 Hz, versus
+  about 5% for EEG). Approved per side in chat (recorded in
+  `channel_overrides.csv`); nfle33's candidates are not EMG-like.
+- Recorded Kyle's earlier decisions on n8, sdb1 and nfle25 in `qc_decisions.csv`.
+- The analysis plan was committed before any of this, and each change above
+  is a dated amendment made before any Stage 1 result.
