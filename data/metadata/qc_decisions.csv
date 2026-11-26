@@ -1,0 +1,4 @@
+record_id,decision,reason,source
+n8,exclude,chest belt agrees poorly with abdomen (median band correlation 0.44; low excursion),Kyle's n8 respiratory review 2026-11-23 (docs/notebook.md)
+sdb1,exclude,leg channels have invalid calibration fields and hit the 16-bit storage limits in 5% of samples,Kyle's sdb1 review 2026-11-23 (docs/notebook.md)
+nfle25,exclude,respiratory channels share rapid fluctuations; cause unresolved so the whole respiratory recording is held,Kyle's nfle25 review 2026-11-23 (docs/notebook.md)

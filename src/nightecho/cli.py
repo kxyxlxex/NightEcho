@@ -76,7 +76,10 @@ def cmd_download(args):
         download(n, expected_sha=sums.get(n))
         if args.stream and n.endswith(".txt"):
             rec = n[:-4]
-            _preprocess_one(rec)
+            try:
+                _preprocess_one(rec, candidate_legs=True)
+            except Exception as e:  # keep going; the cohort table shows what is missing
+                print(rec, "preprocess failed:", e)
             (_p("data/raw/cap") / f"{rec}.edf").unlink(missing_ok=True)
             print("preprocessed and removed", f"{rec}.edf")
 
@@ -86,9 +89,10 @@ def _age_sex():
     return pd.read_csv(p) if p.exists() else None
 
 
-def _preprocess_one(rec: str, allow_uncalibrated: bool = False):
+def _preprocess_one(rec: str, allow_uncalibrated: bool = False, candidate_legs: bool = True):
     from .datasets.cap_data import PROCESSED, load_night
-    night = load_night(rec, age_sex=_age_sex(), allow_uncalibrated=allow_uncalibrated)
+    night = load_night(rec, age_sex=_age_sex(), allow_uncalibrated=allow_uncalibrated,
+                       use_candidate_legs=candidate_legs)
     night.save(PROCESSED / f"{rec}.npz")
     return night
 
@@ -109,6 +113,26 @@ def cmd_cohort(args):
     df.to_csv(out, index=False)
     print(f"saved {out.relative_to(ROOT)}: {int(df['include'].sum())} of {len(df)} records included")
     print(df.groupby("diagnosis")["include"].agg(["sum", "count"]).to_string())
+
+
+def cmd_legs(args):
+    """evidence table for the unverified dx/sx leg channels (a person decides)."""
+    from .datasets.night import PsgNight
+    rows = []
+    for p in sorted(_p(args.input).glob("*.npz")):
+        m = PsgNight.load(p).meta
+        ev = m.get("leg_evidence", {})
+        src = m.get("channel_sources", {})
+        rows.append({"record_id": p.stem, "left_labels": "|".join(src.get("tib_left", [])),
+                     "right_labels": "|".join(src.get("tib_right", [])),
+                     "left_verified": m.get("verified", {}).get("tib_left"),
+                     "right_verified": m.get("verified", {}).get("tib_right"),
+                     **{k: (round(v, 3) if isinstance(v, float) else v) for k, v in ev.items()}})
+    df = pd.DataFrame(rows)
+    out = _p("data/metadata/leg_channel_evidence.csv")
+    df.to_csv(out, index=False)
+    print(df.to_string())
+    print("saved", out.relative_to(ROOT))
 
 
 def cmd_qc(args):
@@ -155,12 +179,18 @@ def cmd_synthetic(args):
 
 
 # ------------------------------------------------------------------ phases 2-3
-def _sim_one(path: str, version: int, out: str, feat: str, donor_paths: list[str], mode: str):
+def _sim_one(path: str, version: int, out: str, feat: str, donor_paths: list[str], mode: str,
+            legs: list[str] | None = None):
     from .datasets.night import PsgNight
     from .features.extract import night_features, save_features
     from .sim.psg2sonar import simulate
     from .sonar.params import config_for
     night = PsgNight.load(path)
+    if legs is not None:
+        # only legs the cohort table accepts (verified, calibrated, not clipped)
+        for side in ("tib_left", "tib_right"):
+            if side not in legs:
+                setattr(night, side, None)
     donors = {Path(p).stem: PsgNight.load(p) for p in donor_paths}
     donors = {k: v for k, v in donors.items() if v.subject_id != night.subject_id}
     sim = simulate(night, version, config_for(mode), donors)
@@ -184,11 +214,19 @@ def _donor_paths(args) -> list[str]:
 def cmd_simulate(args):
     from joblib import Parallel, delayed
     nights = [p for p in sorted(_p(args.input).glob("*.npz"))]
+    legs = {}
+    if args.cohort:
+        c = pd.read_csv(_p(args.cohort)).fillna({"legs_used": ""})
+        keep = c[c["include"]]
+        legs = {r: str(l).split(";") if l else [] for r, l in zip(keep["record_id"], keep["legs_used"])}
+        nights = [p for p in nights if p.stem in legs]
+        print(f"{len(nights)} included nights from {args.cohort}")
     donors = _donor_paths(args)
     jobs = [(str(p), v) for p in nights for v in range(args.versions)]
     out, feat = _p(args.out), _p(args.features)
     keys = Parallel(n_jobs=args.jobs, verbose=5)(
-        delayed(_sim_one)(p, v, str(out), str(feat), donors, args.mode) for p, v in jobs)
+        delayed(_sim_one)(p, v, str(out), str(feat), donors, args.mode, legs.get(Path(p).stem) if legs else None)
+        for p, v in jobs)
     print(f"simulated {len(keys)} night versions into {out}")
 
 
@@ -357,7 +395,7 @@ def cmd_demo(args):
     groups = {"control": 4, "rbd": 6, "plm": 3, "sdb": 2, "nfle": 4, "insomnia": 2}
     cmd_synthetic(ns(groups=json.dumps(groups), seed=1, hours=args.hours, dataset="synthetic", out=base / "psg"))
     cmd_simulate(ns(input=base / "psg", out=base / "sim", features=base / "features", versions=args.versions,
-                    donors=None, jobs=args.jobs, mode="adult"))
+                    donors=None, jobs=args.jobs, mode="adult", cohort=None))
     cmd_sanity(ns(sim=base / "sim", n=0, seed=0, out=base / "sanity.csv"))
     cmd_splits(ns(sim=base / "sim", features=base / "features", out=base / "splits.json", lock=False,
                   note="synthetic demo"))
@@ -391,6 +429,8 @@ def build_parser() -> argparse.ArgumentParser:
         else:
             p.add_argument("--allow-uncalibrated", action="store_true")
     add("cohort", cmd_cohort, "1.4: cohort table with channels, age, sex, include/exclude")
+    p = add("legs", cmd_legs, "1.2: evidence that dx/sx channels are tibialis emg (a person decides)")
+    p.add_argument("--input", default="data/processed/cap")
     p = add("qc", cmd_qc, "1.5: quality plot per night")
     p.add_argument("--input", default="data/processed/cap")
     p.add_argument("--records", nargs="*")
@@ -415,6 +455,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--features", default="data/features/cap")
     p.add_argument("--versions", type=int, default=3)
     p.add_argument("--donors", help="folder of donor nights for bed partners (default: synthetic donors)")
+    p.add_argument("--cohort", help="cohort.csv: simulate only included records and their accepted legs")
     p.add_argument("--mode", default="adult")
     p.add_argument("--jobs", type=int, default=1)
     p = add("sanity", cmd_sanity, "2.7: chain recovers simulated breathing and limb movements")

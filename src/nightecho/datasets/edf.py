@@ -25,6 +25,7 @@ class Channel:
     data: np.ndarray
     calibrated: bool
     rail: np.ndarray
+    step: float = 1.0
 
     def to_microvolts(self) -> np.ndarray:
         u = self.unit.strip().lower().replace("µ", "u")
@@ -67,5 +68,5 @@ def read_channels(path: Path, labels: list[str], allow_uncalibrated: bool = Fals
             lo, hi, dmin, dmax, unit = -32768.0, 32767.0, -32768, 32767, "digital counts"
         rail = (dig <= max(dmin, -32768)) | (dig >= min(dmax, 32767))
         data = lo + (dig - dmin) * (hi - lo) / (dmax - dmin)
-        out[label] = Channel(label, unit, float(counts[i] / duration), data, ok, rail)
+        out[label] = Channel(label, unit, float(counts[i] / duration), data, ok, rail, (hi - lo) / (dmax - dmin))
     return out, header
