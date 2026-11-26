@@ -102,3 +102,15 @@ class SimulatorTests(unittest.TestCase):
             back = PsgNight.load(p)
         np.testing.assert_allclose(back.thorax, self.night.thorax, rtol=1e-6)
         self.assertEqual(back.diagnosis, "plm")
+
+
+class MissingBeltTests(unittest.TestCase):
+    def test_missing_belt_is_filled_with_breathing_not_zero(self):
+        t = np.arange(36000) / 10.0
+        belt = np.sin(2 * np.pi * 0.3 * t)
+        belt[12000:15000] = np.nan
+        d = chest_displacement_mm(belt, 6.0)
+        gap = d[12000:15000]
+        self.assertGreater(np.ptp(gap), 4.0)
+        f = np.fft.rfftfreq(len(gap), 0.1)
+        self.assertAlmostEqual(f[np.argmax(np.abs(np.fft.rfft(gap)))], 0.3, delta=0.02)

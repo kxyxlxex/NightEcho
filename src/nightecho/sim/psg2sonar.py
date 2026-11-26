@@ -81,20 +81,32 @@ def sample_params(subject_id: str, version: int, donor_ids: list[str],
 def chest_displacement_mm(thorax: np.ndarray, depth_mm: float, fs: float = FS) -> np.ndarray:
     """step 2.1: z-score the belt and scale it to a peak-to-peak depth in mm.
 
-    a slow 0.05 hz high-pass removes belt drift first; nan samples become 0.
-    for a sinusoid, peak-to-peak is 2 * sqrt(2) standard deviations.
+    a slow 0.05 hz high-pass removes belt drift first. for a sinusoid,
+    peak-to-peak is 2 * sqrt(2) standard deviations. stretches where the
+    sleep-lab belt is missing (clipped) are filled with breathing at the night's
+    typical rate: the person is still in bed, and a flat chest would look like an
+    empty bed to the sonar. those epochs are excluded from labels and the index.
     """
     x = np.asarray(thorax, dtype=np.float64).copy()
     bad = ~np.isfinite(x)
-    x[bad] = 0.0
+    good = ~bad
+    x[bad] = np.median(x[good]) if good.any() else 0.0
     sos = signal.butter(2, 0.05, btype="highpass", fs=fs, output="sos")
     x = signal.sosfiltfilt(sos, x)
-    good = ~bad
     mu = x[good].mean() if good.any() else 0.0
     sd = x[good].std() if good.any() else 1.0
     z = np.clip((x - mu) / (sd or 1.0), -6.0, 6.0)
-    z[bad] = 0.0
+    if bad.any():
+        rate = typical_rate_hz(z[good], fs) if good.sum() > 60 * fs else 0.25
+        t = np.arange(len(z)) / fs
+        z[bad] = math.sqrt(2.0) * np.sin(2.0 * math.pi * rate * t[bad])
     return z * depth_mm / (2.0 * math.sqrt(2.0))
+
+
+def typical_rate_hz(z: np.ndarray, fs: float = FS) -> float:
+    f, pxx = signal.welch(z, fs, nperseg=int(min(len(z), 120 * fs)))
+    band = (f >= 0.1) & (f <= 0.7)
+    return float(f[band][np.argmax(pxx[band])]) if band.any() else 0.25
 
 
 def _upsample(x10: np.ndarray, factor: int) -> np.ndarray:
