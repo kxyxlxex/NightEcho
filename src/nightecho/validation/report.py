@@ -73,13 +73,13 @@ def figure(subjects: pd.DataFrame, summary: dict, path: Path) -> Path:
     ax[0].set(xlabel="false-positive rate", ylabel="sensitivity", title="subject-level roc (held-out)")
     ax[0].legend(fontsize=7, loc="lower right")
     rel = pd.DataFrame(summary["reliability"])
-    ax[1].errorbar(rel["mean_risk"], rel["observed"], yerr=[rel["observed"] - rel["ci_low"], rel["ci_high"] - rel["observed"]],
-                   fmt="o-")
+    yerr = np.clip([rel["observed"] - rel["ci_low"], rel["ci_high"] - rel["observed"]], 0, None)
+    ax[1].errorbar(rel["mean_risk"], rel["observed"], yerr=yerr, fmt="o-")
     ax[1].plot([0, 1], [0, 1], ":", color="grey")
     ax[1].set(xlabel="predicted risk", ylabel="observed rbd rate", title="calibration", xlim=(0, 1), ylim=(0, 1))
     mf = pd.DataFrame(summary["mimic_fpr"])
     if len(mf):
-        ax[2].bar(mf["diagnosis"], mf["fpr"], yerr=[mf["fpr"] - mf["ci_low"], mf["ci_high"] - mf["fpr"]])
+        ax[2].bar(mf["diagnosis"], mf["fpr"], yerr=np.clip([mf["fpr"] - mf["ci_low"], mf["ci_high"] - mf["fpr"]], 0, None))
     ax[2].set(ylabel="false-positive rate", title="referrals in non-rbd groups", ylim=(0, 1))
     if summary.get("synthetic_data"):
         fig.suptitle("SYNTHETIC DATA: pipeline check only, not evidence", color="crimson")

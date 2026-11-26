@@ -106,3 +106,20 @@ class CalibrationTests(unittest.TestCase):
         p = Platt().fit(s, y)
         out = p(np.array([-3.0, 0.0, 3.0]))
         self.assertTrue(out[0] < out[1] < out[2])
+
+
+class ReportFigureTests(unittest.TestCase):
+    def test_figure_handles_perfect_bins(self):
+        import pandas as pd
+        from nightecho.validation.report import figure
+        y = np.r_[np.ones(5), np.zeros(10)]
+        subj = pd.DataFrame({"y": y, "diagnosis": ["rbd"] * 5 + ["plm"] * 10})
+        for v in ("xgb_gated", "xgb_ungated", "xgb_motion"):
+            subj[f"{v}_risk"] = y * 0.9 + 0.05
+        summary = {"variants": {v: {"auc": 1.0, "ci_low": 1.0, "ci_high": 1.0} for v in ("xgb_gated", "xgb_ungated", "xgb_motion")},
+                   "reliability": [{"mean_risk": 0.05, "observed": 0.0, "ci_low": 0.0, "ci_high": 0.3},
+                                   {"mean_risk": 0.95, "observed": 1.0, "ci_low": 0.6, "ci_high": 1.0 - 1e-16}],
+                   "mimic_fpr": [{"diagnosis": "plm", "fpr": 0.0, "ci_low": 0.0, "ci_high": 0.28}]}
+        with tempfile.TemporaryDirectory() as d:
+            p = figure(subj, summary, Path(d) / "f.png")
+            self.assertTrue(p.exists())

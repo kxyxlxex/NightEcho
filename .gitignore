@@ -13,7 +13,7 @@ __pycache__/
 *.wav
 /data/sim/
 /data/features/
-/data/demo/
+/data/demo*/
 /models/*.pt
 *.parquet
 server/households.json
