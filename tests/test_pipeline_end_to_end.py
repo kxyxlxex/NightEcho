@@ -1,0 +1,134 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from nightecho.cap import ROOT
+from nightecho.cli import build_parser
+from nightecho.datasets.edf import read_channels
+from nightecho.staging.nn import count_fits, normalize_window, window_starts
+
+def _importable(name: str) -> bool:
+    try:
+        __import__(name)
+        return True
+    except Exception:
+        return False
+
+
+HAS_XGB = _importable("xgboost")
+HAS_TORCH = _importable("torch")
+HAS_TF = _importable("tensorflow")
+
+
+class EdfReaderTests(unittest.TestCase):
+    def test_numpy_reader_matches_kyles_loader(self):
+        try:
+            from test_waveform import synthetic_edf
+        except ImportError:
+            from tests.test_waveform import synthetic_edf
+        from nightecho.waveform import load_night
+        with tempfile.TemporaryDirectory(dir=ROOT / "tests") as folder:
+            raw = Path(folder)
+            (raw / "sample.edf").write_bytes(synthetic_edf())
+            (raw / "sample.txt").write_text(
+                "Sleep Stage\tPosition\tTime [hh:mm:ss]\tEvent\tDuration[s]\tLocation\n"
+                "R\tSupine\t00:00:00\tSLEEP-REM\t30\tx\n")
+            kyle = load_night("sample", raw)
+            ours, _ = read_channels(raw / "sample.edf", ["THORAX", "Tib Sx"])
+        np.testing.assert_allclose(ours["THORAX"].data, list(kyle.waveforms["thorax"].samples))
+        np.testing.assert_allclose(ours["Tib Sx"].data, list(kyle.waveforms["tib_left"].samples))
+        self.assertEqual(int(ours["Tib Sx"].rail.sum()), 140)
+
+
+class StagerInputTests(unittest.TestCase):
+    def test_windows_cover_every_epoch(self):
+        for n in (50, 120, 121, 1000):
+            covered = np.zeros(n, bool)
+            for s in window_starts(n):
+                covered[s:s + 120] = True
+            self.assertTrue(covered.all())
+
+    def test_normalisation_is_scale_free(self):
+        rng = np.random.default_rng(0)
+        w = np.stack([rng.normal(size=(5, 300)), np.abs(rng.normal(size=(5, 300))), np.ones((5, 300))], -1)
+        a = normalize_window(w)
+        w2 = w.copy()
+        w2[..., 0] *= 7
+        w2[..., 1] *= 3
+        np.testing.assert_allclose(normalize_window(w2), a, atol=1e-5)
+
+    def test_grid_size_matches_proposal(self):
+        self.assertEqual(count_fits(103), 3708)
+
+
+@unittest.skipUnless(HAS_TORCH, "torch not installed")
+class NnTests(unittest.TestCase):
+    def test_fit_predict_and_freeze(self):
+        from nightecho.staging.nn import NnConfig, NnStager
+        rng = np.random.default_rng(0)
+        nights = []
+        for _ in range(3):
+            sig = rng.normal(size=(150, 300, 3)).astype(np.float32)
+            sig[..., 2] = 1.0
+            y = rng.integers(0, 3, 150)
+            sig[y == 2, :, 1] += 3.0
+            nights.append((sig, y, None))
+        st = NnStager(NnConfig(epochs=2, seq_len=40, stride=20, freeze=1)).fit(nights)
+        self.assertFalse(any(p.requires_grad for p in st.model.cnn.parameters()))
+        z = st.logits(nights[0][0])
+        self.assertEqual(z.shape, (150, 3))
+        self.assertTrue(np.isfinite(z).all())
+
+
+@unittest.skipUnless(HAS_TORCH and HAS_TF, "torch and tensorflow needed")
+class ExportTests(unittest.TestCase):
+    def test_tflite_matches_pytorch(self):
+        from nightecho.deploy.export import export_stager_tflite
+        from nightecho.staging.nn import NnConfig, NnStager
+        st = NnStager(NnConfig(seq_len=16)).init()
+        rng = np.random.default_rng(1)
+        wins = [normalize_window(np.stack([rng.normal(size=(16, 300)), np.abs(rng.normal(size=(16, 300))),
+                                           np.ones((16, 300))], -1)) for _ in range(6)]
+        with tempfile.TemporaryDirectory() as d:
+            r = export_stager_tflite(st, wins, Path(d) / "s.tflite", int8=False)
+            self.assertLess(r["max_prob_diff"], 1e-4)
+            r8 = export_stager_tflite(st, wins, Path(d) / "s8.tflite", int8=True)
+            self.assertLess(r8["max_prob_diff"], 0.05)
+
+
+@unittest.skipUnless(HAS_XGB, "xgboost not installed")
+class Stage1SmokeTest(unittest.TestCase):
+    def test_synthetic_nested_loso_runs_with_leakage_checks(self):
+        args = build_parser()
+        with tempfile.TemporaryDirectory() as d:
+            groups = json.dumps({"rbd": 3, "plm": 2, "control": 3})
+            ns = args.parse_args(["synthetic", "--groups", groups, "--hours", "1.5", "--out", f"{d}/psg"])
+            ns.fn(ns)
+            ns = args.parse_args(["simulate", "--input", f"{d}/psg", "--out", f"{d}/sim", "--features",
+                                  f"{d}/feat", "--versions", "1", "--jobs", "1"])
+            ns.fn(ns)
+            ns = args.parse_args(["splits", "--sim", f"{d}/sim", "--features", f"{d}/feat", "--out", f"{d}/s.json"])
+            ns.fn(ns)
+            ns = args.parse_args(["splits", "--out", f"{d}/s.json", "--lock"])
+            ns.fn(ns)
+            ns = args.parse_args(["stage1", "--sim", f"{d}/sim", "--features", f"{d}/feat", "--splits", f"{d}/s.json",
+                                  "--stager", "gbt", "--folds", "0-1", "--out", f"{d}/res"])
+            ns.fn(ns)
+            res = json.loads(Path(f"{d}/res/fold000.json").read_text())
+        self.assertEqual(res["leakage_checks"], "passed")
+        self.assertIn("xgb_gated", res["variants"])
+        self.assertTrue(0.0 <= res["variants"]["xgb_gated"]["risk"] <= 1.0)
+        comps = {a["component"] for a in res["audit"]}
+        self.assertTrue({"temperature", "stager_refit", "rem_gate_tau", "classifier_xgb_gated"} <= comps)
+
+
+class CliTests(unittest.TestCase):
+    def test_parser_has_every_step(self):
+        p = build_parser()
+        sub = next(a for a in p._actions if a.dest == "cmd")
+        for name in ("download", "preprocess", "simulate", "sanity", "splits", "stage1", "report",
+                     "chirp-wav", "phone-check", "process-recording", "parity", "export", "power"):
+            self.assertIn(name, sub.choices)

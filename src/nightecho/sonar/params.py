@@ -54,6 +54,8 @@ class SonarConfig:
     empty_noise_k: float = 3.0
     empty_occupied_frac: float = 0.1
     occupied_tau_s: float = 120.0
+    # bed exits are armed only once the sleeper has been seen this far above noise
+    exit_arm_k: float = 5.0
     return_hold_s: int = 10
     return_occupied_frac: float = 0.3
     mode: str = "adult"
@@ -85,17 +87,23 @@ class SonarConfig:
         return self.c / (2.0 * self.bandwidth)
 
     @property
+    def unambiguous_range_m(self) -> float:
+        """c * t / 2 (1.715 m): echoes from farther away fold back into the window."""
+        return self.c * self.chirp_s / 2.0
+
+    @property
     def wavelength_m(self) -> float:
         """lambda = c / f at the sweep centre, about 1.7 cm at 20 khz."""
         return self.c / self.fc
 
     @property
     def k_min(self) -> int:
-        return int(math.ceil(self.range_min_m / self.range_bin_m))
+        return int(round(self.range_min_m / self.range_bin_m))
 
     @property
     def k_max(self) -> int:
-        return int(math.floor(self.range_max_m / self.range_bin_m))
+        # nearest bin, so a chest at the 1.5 m limit still has its own bin
+        return int(round(self.range_max_m / self.range_bin_m))
 
     @property
     def frames_per_10hz(self) -> int:

@@ -1,0 +1,128 @@
+"""Export models and parameters to the phone (step 8.7).
+
+* sonar parameters (filter taps, chirp, constants) for every mode,
+* the sleep stager as tensorflow lite, int8 quantised: the pytorch weights
+  are copied into an identical keras network, converted, and checked against
+  pytorch on real windows before the file is accepted,
+* the rbd classifier as json (tflite has no tree ensembles; the json is
+  evaluated exactly by ``RbdModel.kt`` and ``JsonModel`` in python).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from ..sonar.params import ADULT, NARROW, PEDIATRIC, export_params
+from ..staging.nn import EPOCH_SAMPLES, N_CH, NnConfig
+
+
+def export_sonar_params(assets: Path) -> list[Path]:
+    out = []
+    for cfg in (ADULT, PEDIATRIC, NARROW):
+        p = Path(assets) / f"sonar_params_{cfg.mode}.json"
+        export_params(cfg, p)
+        out.append(p)
+    return out
+
+
+def keras_mirror(cfg: NnConfig, n_extra: int = 0):
+    """the same network in keras with fixed shapes: signals [1, l, 300, 3] -> logits [1, l, 3].
+
+    each epoch's 1-d convolution is a 2-d convolution with a (1, k) kernel over
+    the [epochs, samples] plane, which keeps every op a plain tflite builtin.
+    """
+    import tensorflow as tf
+    L = tf.keras.layers
+    sig = tf.keras.Input(shape=(cfg.seq_len, EPOCH_SAMPLES, N_CH), batch_size=1, name="signals")
+    x = L.Conv2D(16, (1, 7), padding="same", activation="relu", name="c1")(sig)
+    x = L.MaxPooling2D((1, 4))(x)
+    x = L.Conv2D(32, (1, 5), padding="same", activation="relu", name="c2")(x)
+    x = L.MaxPooling2D((1, 4))(x)
+    x = L.Conv2D(32, (1, 3), padding="same", activation="relu", name="c3")(x)
+    width = ((EPOCH_SAMPLES // 4) // 4)
+    x = L.AveragePooling2D((1, width))(x)
+    x = L.Reshape((cfg.seq_len, 32))(x)
+    inputs = [sig]
+    if n_extra:
+        ex = tf.keras.Input(shape=(cfg.seq_len, n_extra), batch_size=1, name="extra")
+        x = L.Concatenate(axis=-1)([x, ex])
+        inputs.append(ex)
+    x = L.Dense(cfg.emb, activation="relu", name="fuse")(x)
+    x = L.Bidirectional(L.LSTM(cfg.hidden, return_sequences=True), name="bilstm")(x)
+    out = L.Dense(3, name="head")(x)
+    return tf.keras.Model(inputs, out)
+
+
+def copy_weights(state: dict, km) -> None:
+    def t(name):
+        return state[name].detach().cpu().numpy() if hasattr(state[name], "detach") else np.asarray(state[name])
+
+    for i, name in ((0, "c1"), (3, "c2"), (6, "c3")):
+        km.get_layer(name).set_weights([t(f"cnn.{i}.weight").transpose(2, 1, 0)[None], t(f"cnn.{i}.bias")])
+    km.get_layer("fuse").set_weights([t("fuse.0.weight").T, t("fuse.0.bias")])
+    bi = km.get_layer("bilstm")
+    for layer, suf in ((bi.forward_layer, ""), (bi.backward_layer, "_reverse")):
+        layer.set_weights([t(f"lstm.weight_ih_l0{suf}").T, t(f"lstm.weight_hh_l0{suf}").T,
+                           t(f"lstm.bias_ih_l0{suf}") + t(f"lstm.bias_hh_l0{suf}")])
+    km.get_layer("head").set_weights([t("head.weight").T, t("head.bias")])
+
+
+def export_stager_tflite(stager, windows: list[np.ndarray], out: Path, int8: bool = True) -> dict:
+    """convert, then compare tflite with pytorch on the given normalised windows."""
+    import tensorflow as tf
+    import torch
+    cfg = stager.cfg
+    km = keras_mirror(cfg, stager.n_extra)
+    copy_weights(stager.state_dict(), km)
+    conv = tf.lite.TFLiteConverter.from_keras_model(km)
+    if int8:
+        conv.optimizations = [tf.lite.Optimize.DEFAULT]
+        rep = [w[None].astype(np.float32) for w in windows[:50]]
+        conv.representative_dataset = lambda: ([r] for r in rep)
+    blob = conv.convert()
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(blob)
+    interp = tf.lite.Interpreter(model_content=blob)
+    interp.allocate_tensors()
+    i_in, i_out = interp.get_input_details()[0], interp.get_output_details()[0]
+    stager.model.eval()
+    worst = 0.0
+    agree = []
+    for w in windows[:20]:
+        interp.set_tensor(i_in["index"], w[None].astype(np.float32))
+        interp.invoke()
+        a = interp.get_tensor(i_out["index"])[0]
+        with torch.no_grad():
+            b = stager.model(torch.from_numpy(w[None]), torch.zeros((1, cfg.seq_len, 0)))[0].numpy()
+        pa = np.exp(a - a.max(1, keepdims=True)); pa /= pa.sum(1, keepdims=True)
+        pb = np.exp(b - b.max(1, keepdims=True)); pb /= pb.sum(1, keepdims=True)
+        worst = max(worst, float(np.abs(pa - pb).max()))
+        agree.append(float((pa.argmax(1) == pb.argmax(1)).mean()))
+    return {"path": str(out), "bytes": len(blob), "int8": int8, "max_prob_diff": worst,
+            "argmax_agreement": float(np.mean(agree)) if agree else float("nan")}
+
+
+def stager_metadata(stager, temperature: float, tau: float, path: Path) -> Path:
+    meta = {"seq_len": stager.cfg.seq_len, "stride": stager.cfg.stride, "epoch_samples": EPOCH_SAMPLES,
+            "channels": ["breath_norm", "motion_log_norm", "valid"], "classes": ["wake", "nrem", "rem"],
+            "temperature": temperature, "rem_gate_tau": tau, "input_layout": "[1, seq_len, 300, 3] channels last"}
+    Path(path).write_text(json.dumps(meta, indent=1))
+    return Path(path)
+
+
+def export_rbd_model(spec: dict, path: Path, examples: list[dict] | None = None) -> Path:
+    """write the classifier json with a few worked examples for the kotlin parity test."""
+    from ..rbd.classifier import JsonModel
+    payload = dict(spec)
+    if examples:
+        jm = JsonModel(spec)
+        payload["examples"] = [{"x": [e.get(f, None) for f in spec["features"]],
+                                "risk": jm.risk(np.array([np.nan if e.get(f) is None else e[f] for f in spec["features"]], float))}
+                               for e in examples]
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(payload, default=float))
+    return Path(path)

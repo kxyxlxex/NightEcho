@@ -76,12 +76,16 @@ def depth(x: np.ndarray, fs: float = FS) -> float:
 
 
 def regularity(x: np.ndarray, fs: float = FS) -> float:
-    """highest normalised autocorrelation at lags of 1/0.7 to 1/0.1 s."""
+    """highest normalised autocorrelation at lags of 1/0.7 to 1/0.1 s.
+
+    uses the unbiased estimate (each lag divided by its overlap length), so a
+    perfectly periodic breath scores about 1 regardless of its period.
+    """
     x = _clean(x)
     if x is None or not np.any(x):
         return float("nan")
     n = len(x)
-    ac = np.correlate(x, x, mode="full")[n - 1:]
+    ac = np.correlate(x, x, mode="full")[n - 1:] / (n - np.arange(n))
     ac = ac / ac[0]
     lo, hi = int(math.ceil(fs / BAND[1])), min(n - 1, int(fs / BAND[0]))
     return float(np.max(ac[lo: hi + 1])) if hi > lo else float("nan")

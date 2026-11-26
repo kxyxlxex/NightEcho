@@ -204,6 +204,7 @@ def run_fold(store: SimStore, splits: dict, fold: int, subjects: pd.DataFrame, c
             from ..validation.explain import tree_shap
             shap_row = tree_shap(clf.model, te, clf.used).iloc[0].to_dict()
             spec = clf.to_json()
+            test_features = {c: (None if pd.isna(v) else float(v)) for c, v in te[clf.used].iloc[0].items()}
     audit.check(test_s)
     sid = test_s[0]
     row = subjects.set_index("subject_id").loc[sid]
@@ -220,7 +221,7 @@ def run_fold(store: SimStore, splits: dict, fold: int, subjects: pd.DataFrame, c
         "stager": cfg.stager, "setting": setting, "inner_kappa": inner_kappa, "temperature": temp,
         "tau": tau, "tau_scores": tau_scores, "variants": results, "shap": shap_row,
         "nights": nights_test, "audit": audit.to_list(), "leakage_checks": "passed",
-        "seconds": time.time() - t0, "xgb_gated_model": spec,
+        "seconds": time.time() - t0, "xgb_gated_model": spec, "subject_features": test_features,
     }
     (out_dir / f"fold{fold:03d}.json").write_text(json.dumps(result, default=float, indent=1))
     return result

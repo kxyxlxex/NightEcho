@@ -108,7 +108,7 @@ def make_session(seed: int, partner: bool = False, n_exits: int = 20, n_moves: i
 
 
 def _add(x, r, amp, cfg):
-    pos = r / cfg.range_bin_m
+    pos = np.mod(r, cfg.unambiguous_range_m) / cfg.range_bin_m
     a = amp / np.maximum(r, 0.05) ** 2
     ph = a * np.exp(1j * cfg.phase_for_displacement(r))
     base = np.round(pos).astype(np.int64)

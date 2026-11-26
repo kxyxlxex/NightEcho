@@ -462,10 +462,13 @@ class SonarChain:
             quiet = (not self._active) and (t - cfg.presence_window_s >= self._last_burst_end)
             occ = math.exp(self._occ_log) if self._occ_log is not None else 0.0
             thr = max(cfg.empty_noise_k * noise, cfg.empty_occupied_frac * occ)
-            if quiet and self._large_end is None and presence >= cfg.empty_noise_k * noise:
+            if quiet and self._large_end is None and presence >= cfg.exit_arm_k * noise:
                 alpha = 1.0 - math.exp(-1.0 / cfg.occupied_tau_s)
                 lp = math.log(max(presence, 1e-300))
                 self._occ_log = lp if self._occ_log is None else self._occ_log + alpha * (lp - self._occ_log)
+            armed = occ >= cfg.exit_arm_k * noise
+            if self._large_end is not None and not armed:
+                self._large_end = None
             if self._large_end is not None:
                 if t - self._large_end > cfg.bed_exit_search_s:
                     self._large_end = None

@@ -1,0 +1,501 @@
+"""``nightecho`` command line: one subcommand per proposal step.
+
+Run ``nightecho -h`` for the list. Kyle's original commands (inventory,
+stages, inspect) still work through ``nightecho cap ...``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .cap import ROOT
+
+
+def _p(path) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else ROOT / p
+
+
+def _records(args) -> list[str]:
+    from .cap import GROUPS
+    recs = list(args.records or [])
+    for g in (args.groups or "").split(","):
+        g = g.strip()
+        if g:
+            prefix = next(p for p, (_, d) in GROUPS.items() if d == g or p == g)
+            recs += [f"{prefix}{i}" for i in range(1, GROUPS[prefix][0] + 1)]
+    return recs
+
+
+def _print(obj) -> None:
+    print(json.dumps(obj, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
+
+
+# ------------------------------------------------------------------ phase 1
+def cmd_cap(args):
+    from . import cap
+    sys.argv = ["nightecho"] + args.rest
+    cap.main()
+
+
+def cmd_age_sex(args):
+    from .datasets.cap_data import BASE_URL, read_age_sex
+    from urllib.request import urlopen
+    raw = _p("data/raw/cap")
+    raw.mkdir(parents=True, exist_ok=True)
+    xlsx = raw / "gender-age.xlsx"
+    if not xlsx.exists():
+        with urlopen(f"{BASE_URL}/gender-age.xlsx", timeout=60) as r:
+            xlsx.write_bytes(r.read())
+    df = read_age_sex(xlsx)
+    out = _p("data/metadata/cap_age_sex.csv")
+    df.to_csv(out, index=False)
+    print(f"saved {len(df)} rows to {out.relative_to(ROOT)}")
+
+
+def cmd_download(args):
+    from .datasets.cap_data import checksums, download, remote_size
+    recs = _records(args)
+    if not recs:
+        sys.exit("name records with --records or --groups")
+    sums = checksums()
+    names = [f"{r}.{ext}" for r in recs for ext in ("edf", "txt")]
+    sizes = {n: remote_size(n) for n in names}
+    total = sum(sizes.values())
+    print(f"{len(recs)} records, {len(names)} files, {total / 1e9:.2f} GB")
+    if not args.yes and input("download? [y/N] ").strip().lower() != "y":
+        sys.exit("cancelled")
+    for n in names:
+        print("downloading", n, f"{sizes[n] / 1e6:.1f} MB", flush=True)
+        download(n, expected_sha=sums.get(n))
+        if args.stream and n.endswith(".txt"):
+            rec = n[:-4]
+            _preprocess_one(rec)
+            (_p("data/raw/cap") / f"{rec}.edf").unlink(missing_ok=True)
+            print("preprocessed and removed", f"{rec}.edf")
+
+
+def _age_sex():
+    p = _p("data/metadata/cap_age_sex.csv")
+    return pd.read_csv(p) if p.exists() else None
+
+
+def _preprocess_one(rec: str, allow_uncalibrated: bool = False):
+    from .datasets.cap_data import PROCESSED, load_night
+    night = load_night(rec, age_sex=_age_sex(), allow_uncalibrated=allow_uncalibrated)
+    night.save(PROCESSED / f"{rec}.npz")
+    return night
+
+
+def cmd_preprocess(args):
+    for rec in _records(args):
+        try:
+            n = _preprocess_one(rec, args.allow_uncalibrated)
+            print(rec, "ok", n.n_epochs, "epochs, missing:", n.meta["missing_channels"])
+        except Exception as e:  # report and continue: the data card records failures
+            print(rec, "failed:", e)
+
+
+def cmd_cohort(args):
+    from .datasets.cap_data import cohort_table
+    df = cohort_table(age_sex=_age_sex())
+    out = _p("data/metadata/cohort.csv")
+    df.to_csv(out, index=False)
+    print(f"saved {out.relative_to(ROOT)}: {int(df['include'].sum())} of {len(df)} records included")
+    print(df.groupby("diagnosis")["include"].agg(["sum", "count"]).to_string())
+
+
+def cmd_qc(args):
+    from .datasets.night import PsgNight
+    from .datasets.qc import qc_plot
+    src = _p(args.input)
+    for p in sorted(src.glob("*.npz")):
+        if args.records and p.stem not in args.records:
+            continue
+        out = qc_plot(PsgNight.load(p), _p(args.out) / f"{p.stem}.png")
+        print("saved", out)
+
+
+def cmd_datacard(args):
+    from .datasets.night import PsgNight
+    from .datasets.qc import data_card
+    cohort = pd.read_csv(_p("data/metadata/cohort.csv"))
+    nights = [PsgNight.load(p) for p in sorted(_p(args.input).glob("*.npz"))]
+    print("saved", data_card(cohort, nights, _p(args.out)))
+
+
+def cmd_pretrain_prep(args):
+    from .datasets.pretrain_sets import load_mesa, load_p18
+    out = _p(args.out)
+    if args.p18:
+        for folder in sorted(Path(args.p18).iterdir())[: args.limit]:
+            if folder.is_dir():
+                load_p18(folder).save(out / f"p18-{folder.name}.npz")
+                print("saved", folder.name)
+    if args.mesa:
+        for edf in sorted(Path(args.mesa).glob("*.edf"))[: args.limit]:
+            xml = edf.with_name(edf.stem + "-nsrr.xml")
+            load_mesa(edf, xml).save(out / f"mesa-{edf.stem}.npz")
+            print("saved", edf.stem)
+
+
+def cmd_synthetic(args):
+    from .datasets.synthetic import CAP_GROUPS, synthetic_cohort
+    groups = json.loads(args.groups) if args.groups else CAP_GROUPS
+    out = _p(args.out)
+    for n in synthetic_cohort(groups, seed=args.seed, hours=args.hours, dataset=args.dataset):
+        n.save(out / f"{n.subject_id}.npz")
+    print(f"saved {sum(groups.values())} synthetic nights to {out}")
+
+
+# ------------------------------------------------------------------ phases 2-3
+def _sim_one(path: str, version: int, out: str, feat: str, donor_paths: list[str], mode: str):
+    from .datasets.night import PsgNight
+    from .features.extract import night_features, save_features
+    from .sim.psg2sonar import simulate
+    from .sonar.params import config_for
+    night = PsgNight.load(path)
+    donors = {Path(p).stem: PsgNight.load(p) for p in donor_paths}
+    donors = {k: v for k, v in donors.items() if v.subject_id != night.subject_id}
+    sim = simulate(night, version, config_for(mode), donors)
+    sim.save(Path(out) / f"{sim.key}.npz")
+    df, events = night_features(sim)
+    save_features(df, events, Path(feat) / f"{sim.key}.parquet")
+    return sim.key
+
+
+def _donor_paths(args) -> list[str]:
+    if args.donors:
+        return [str(p) for p in sorted(_p(args.donors).glob("*.npz"))]
+    from .datasets.synthetic import synthetic_cohort
+    d = _p("data/processed/donors_synthetic")
+    if not any(d.glob("*.npz")):
+        for n in synthetic_cohort({"control": 12}, seed=999, dataset="donor"):
+            n.save(d / f"{n.subject_id}.npz")
+    return [str(p) for p in sorted(d.glob("*.npz"))]
+
+
+def cmd_simulate(args):
+    from joblib import Parallel, delayed
+    nights = [p for p in sorted(_p(args.input).glob("*.npz"))]
+    donors = _donor_paths(args)
+    jobs = [(str(p), v) for p in nights for v in range(args.versions)]
+    out, feat = _p(args.out), _p(args.features)
+    keys = Parallel(n_jobs=args.jobs, verbose=5)(
+        delayed(_sim_one)(p, v, str(out), str(feat), donors, args.mode) for p, v in jobs)
+    print(f"simulated {len(keys)} night versions into {out}")
+
+
+def cmd_sanity(args):
+    from .sim.psg2sonar import SimNight
+    from .sim.sanity import sanity_check
+    paths = sorted(_p(args.sim).glob("*.npz"))
+    rng = np.random.default_rng(args.seed)
+    if args.n and args.n < len(paths):
+        # stratify the random draw by diagnosis so every group is represented
+        by = {}
+        for p in paths:
+            by.setdefault(SimNight.load(p).diagnosis, []).append(p)
+        pick = [rng.choice(v) for v in by.values()]
+        rest = [p for p in paths if p not in pick]
+        pick += list(rng.choice(rest, size=max(0, args.n - len(pick)), replace=False))
+        paths = pick
+    rows = [sanity_check(SimNight.load(p)) for p in paths]
+    df = pd.DataFrame(rows)
+    out = _p(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out, index=False)
+    print(df[["subject_id", "version", "diagnosis", "breath_r", "lm_recall", "lm_leg_in_range_window", "pass"]].to_string())
+    print(f"passed {int(df['pass'].sum())} of {len(df)}; legs outside the 1.5 m window on "
+          f"{int((~df['lm_leg_in_range_window']).sum())} nights (reported, not counted)")
+
+
+# ------------------------------------------------------------------ phases 4-7
+def _subjects_from_store(store) -> pd.DataFrame:
+    rows = {}
+    for s, v in store.keys():
+        if s not in rows:
+            sim = store.sim(s, v)
+            rows[s] = {"subject_id": s, "diagnosis": sim.diagnosis, "age": sim.age}
+    return pd.DataFrame(rows.values())
+
+
+def cmd_splits(args):
+    from .pipeline.store import SimStore
+    from .validation.leakage import check_splits
+    from .validation.splits import lock_splits, make_splits, save_splits
+    out = _p(args.out)
+    if args.lock:
+        print("locked:", lock_splits(out))
+        return
+    store = SimStore(_p(args.sim), _p(args.features))
+    subj = _subjects_from_store(store)
+    sp = make_splits(subj["subject_id"].tolist(), (subj["diagnosis"] == "rbd").astype(int).tolist(), note=args.note)
+    check_splits(sp)
+    save_splits(sp, out)
+    print(f"saved {out}: {len(sp['subjects'])} subjects, {len(sp['outer'])} outer folds")
+
+
+def cmd_pretrain(args):
+    import torch
+    from .pipeline.store import SimStore
+    from .staging.nn import NnConfig, NnStager
+    store = SimStore(_p(args.sim), _p(args.features))
+    nights = [(*store.signals(s, v), None) for s, v in store.keys()]
+    st = NnStager(NnConfig(epochs=args.epochs, lr=args.lr)).fit(nights)
+    out = _p(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(st.state_dict(), out)
+    print("saved pretrained stager to", out)
+
+
+def cmd_stage1(args):
+    from .pipeline.stage1 import Stage1Config, run_stage1
+    from .pipeline.store import SimStore
+    from .staging.nn import param_grid
+    from .validation.leakage import check_splits
+    from .validation.splits import load_splits
+    store = SimStore(_p(args.sim), _p(args.features))
+    splits = load_splits(_p(args.splits), require_lock=not args.allow_unlocked)
+    check_splits(splits)
+    grid = param_grid() if not args.fast else [{"lr": 1e-3, "freeze": 0}]
+    cfg = Stage1Config(stager=args.stager, nn_epochs=args.nn_epochs, nn_grid=grid, nn_extra=args.nn_extra,
+                       pretrained=str(_p(args.pretrained)) if args.pretrained else None)
+    folds = None
+    if args.folds:
+        a, b = args.folds.split("-")
+        folds = list(range(int(a), int(b) + 1))
+    run_stage1(store, splits, _subjects_from_store(store), cfg, _p(args.out), folds, args.jobs)
+    print("fold results in", _p(args.out))
+
+
+def cmd_report(args):
+    from .pipeline.stage1 import load_results
+    from .validation.report import write_report
+    subjects, epochs, folds = load_results(_p(args.results))
+    s = write_report(subjects, epochs, folds, _p(args.results) / "report", synthetic=args.synthetic, n_boot=args.n_boot)
+    _print({"primary": s["primary"], "mcnemar": s["mcnemar_gates_mimic_fp"],
+            "delong": s["delong_full_vs_motion"], "rbd_trap": s["rbd_trap"]})
+
+
+def cmd_scripted(args):
+    from .sim.scripted import evaluate
+    rows = []
+    for i in range(args.sessions):
+        r = evaluate(seed=i, partner=bool(i % 2))
+        rows.append({"session": i, "partner": r["partner"], **{f"exit_{k}": v for k, v in r["bed_exit"].items()},
+                     **{f"move_{k}": v for k, v in r["enactment"].items()}})
+    df = pd.DataFrame(rows)
+    print(df.to_string())
+    print("all sessions pass o5:", bool(df["exit_pass"].all()))
+
+
+# ------------------------------------------------------------------ phase 8 and 9-10 helpers
+def cmd_chirp(args):
+    from .sonar.chirp import make_test_wav
+    from .sonar.params import config_for
+    print("saved", make_test_wav(_p(args.out), args.minutes, config_for(args.mode), args.volume))
+
+
+def cmd_phone_check(args):
+    from .sonar.phone_check import phone_check
+    _print(phone_check(Path(args.wav), _p(args.png)))
+
+
+def cmd_process(args):
+    from .sonar.phone_check import process_recording
+    _print(process_recording(Path(args.wav), _p(args.out), args.mode))
+
+
+def cmd_parity(args):
+    from .deploy.parity import write_parity_vectors
+    _print(write_parity_vectors(_p(args.out)))
+
+
+def cmd_export(args):
+    from .deploy.export import export_rbd_model, export_sonar_params
+    assets = _p(args.assets)
+    for p in export_sonar_params(assets):
+        print("saved", p)
+    if args.results:
+        folds = [json.loads(p.read_text()) for p in sorted(_p(args.results).glob("fold*.json"))]
+        # the deployed model is refit on all subjects; for a dry run the first fold's model is used
+        spec = folds[0]["xgb_gated_model"]
+        ex = [f["subject_features"] for f in folds[:8]]
+        print("saved", export_rbd_model(spec, assets / "rbd_model.json", ex))
+    if args.yamnet:
+        from .sonar.voice import fetch_yamnet
+        print("saved", fetch_yamnet(assets))
+
+
+def cmd_power(args):
+    from .validation.stats import hanley_mcneil_ci
+    _print(hanley_mcneil_ci(args.auc, args.pos, args.neg))
+
+
+def cmd_bland_altman(args):
+    from .validation.stage3 import belt_epoch_rates, load_belt, stage2_analysis
+    t, f = load_belt(args.belt)
+    _print(stage2_analysis(pd.read_csv(args.phone), belt_epoch_rates(t, f, args.offset)))
+
+
+def cmd_stage3(args):
+    from .validation.stage3 import stage3_analysis
+    _print(stage3_analysis(pd.read_csv(args.video), pd.read_csv(args.app), args.quiet_hours))
+
+
+def cmd_demo(args):
+    """synthetic end to end: cohort, simulation, features, splits, stage 1 (gbt), report."""
+    base = _p(args.workdir)
+    ns = argparse.Namespace
+    groups = {"control": 4, "rbd": 6, "plm": 3, "sdb": 2, "nfle": 4, "insomnia": 2}
+    cmd_synthetic(ns(groups=json.dumps(groups), seed=1, hours=args.hours, dataset="synthetic", out=base / "psg"))
+    cmd_simulate(ns(input=base / "psg", out=base / "sim", features=base / "features", versions=args.versions,
+                    donors=None, jobs=args.jobs, mode="adult"))
+    cmd_sanity(ns(sim=base / "sim", n=0, seed=0, out=base / "sanity.csv"))
+    cmd_splits(ns(sim=base / "sim", features=base / "features", out=base / "splits.json", lock=False,
+                  note="synthetic demo"))
+    cmd_splits(ns(sim=None, features=None, out=base / "splits.json", lock=True, note=""))
+    cmd_stage1(ns(sim=base / "sim", features=base / "features", splits=base / "splits.json", allow_unlocked=False,
+                  stager=args.stager, nn_epochs=3, fast=True, nn_extra=False, pretrained=None, folds=None,
+                  jobs=args.jobs, out=base / "stage1"))
+    cmd_report(ns(results=base / "stage1", synthetic=True, n_boot=500))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="nightecho", description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def add(name, fn, help_):
+        p = sub.add_parser(name, help=help_)
+        p.set_defaults(fn=fn)
+        return p
+
+    p = add("cap", cmd_cap, "kyle's cap tools: inventory | stages | inspect")
+    p.add_argument("rest", nargs=argparse.REMAINDER)
+    add("age-sex", cmd_age_sex, "1.4: fetch cap's age and sex sheet into data/metadata")
+    for name, fn, h in (("download", cmd_download, "1.1: download cap records (asks first)"),
+                        ("preprocess", cmd_preprocess, "1.2-1.6: load, map, align and resample cap nights")):
+        p = add(name, fn, h)
+        p.add_argument("--records", nargs="*")
+        p.add_argument("--groups", default="", help="comma list, e.g. rbd,control")
+        if name == "download":
+            p.add_argument("--yes", action="store_true")
+            p.add_argument("--stream", action="store_true", help="preprocess each night then delete its edf")
+        else:
+            p.add_argument("--allow-uncalibrated", action="store_true")
+    add("cohort", cmd_cohort, "1.4: cohort table with channels, age, sex, include/exclude")
+    p = add("qc", cmd_qc, "1.5: quality plot per night")
+    p.add_argument("--input", default="data/processed/cap")
+    p.add_argument("--records", nargs="*")
+    p.add_argument("--out", default="reports/qc")
+    p = add("datacard", cmd_datacard, "1.8: data card")
+    p.add_argument("--input", default="data/processed/cap")
+    p.add_argument("--out", default="docs/data-card-generated.md")
+    p = add("pretrain-prep", cmd_pretrain_prep, "1.7: preprocess physionet 2018 or mesa nights")
+    p.add_argument("--p18")
+    p.add_argument("--mesa")
+    p.add_argument("--limit", type=int, default=200)
+    p.add_argument("--out", default="data/processed/pretrain")
+    p = add("synthetic", cmd_synthetic, "synthetic psg nights for dry runs")
+    p.add_argument("--groups")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--hours", type=float)
+    p.add_argument("--dataset", default="synthetic")
+    p.add_argument("--out", default="data/processed/synthetic")
+    p = add("simulate", cmd_simulate, "2.1-2.8 and 3.1-3.8: simulated sonar nights and their features")
+    p.add_argument("--input", default="data/processed/cap")
+    p.add_argument("--out", default="data/sim/cap")
+    p.add_argument("--features", default="data/features/cap")
+    p.add_argument("--versions", type=int, default=3)
+    p.add_argument("--donors", help="folder of donor nights for bed partners (default: synthetic donors)")
+    p.add_argument("--mode", default="adult")
+    p.add_argument("--jobs", type=int, default=1)
+    p = add("sanity", cmd_sanity, "2.7: chain recovers simulated breathing and limb movements")
+    p.add_argument("--sim", default="data/sim/cap")
+    p.add_argument("--n", type=int, default=20)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out", default="reports/sanity.csv")
+    p = add("splits", cmd_splits, "7.1: make or lock splits.json")
+    p.add_argument("--sim", default="data/sim/cap")
+    p.add_argument("--features", default="data/features/cap")
+    p.add_argument("--out", default="data/metadata/splits.json")
+    p.add_argument("--lock", action="store_true")
+    p.add_argument("--note", default="")
+    p = add("pretrain", cmd_pretrain, "4.4: pre-train the nn stager on simulated pre-training nights")
+    p.add_argument("--sim", default="data/sim/pretrain")
+    p.add_argument("--features", default="data/features/pretrain")
+    p.add_argument("--epochs", type=int, default=20)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--out", default="models/stager_pretrained.pt")
+    p = add("stage1", cmd_stage1, "4-7: nested leave-one-subject-out benchmark")
+    p.add_argument("--sim", default="data/sim/cap")
+    p.add_argument("--features", default="data/features/cap")
+    p.add_argument("--splits", default="data/metadata/splits.json")
+    p.add_argument("--allow-unlocked", action="store_true")
+    p.add_argument("--stager", choices=["gbt", "nn"], default="nn")
+    p.add_argument("--nn-epochs", type=int, default=15)
+    p.add_argument("--nn-extra", action="store_true", help="4.6 extra features")
+    p.add_argument("--pretrained")
+    p.add_argument("--fast", action="store_true", help="one grid setting (dry runs only)")
+    p.add_argument("--folds", help="range like 0-25 to split a run across machines")
+    p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--out", default="reports/stage1")
+    p = add("report", cmd_report, "7.4-7.8: statistics, figure, table, limits")
+    p.add_argument("--results", default="reports/stage1")
+    p.add_argument("--synthetic", action="store_true")
+    p.add_argument("--n-boot", type=int, default=2000)
+    p = add("scripted", cmd_scripted, "o5 check on simulated scripted bedroom trials")
+    p.add_argument("--sessions", type=int, default=6)
+    p = add("chirp-wav", cmd_chirp, "8.1: looping chirp wav")
+    p.add_argument("--minutes", type=float, default=10)
+    p.add_argument("--mode", default="adult")
+    p.add_argument("--volume", type=float, default=0.2)
+    p.add_argument("--out", default="reports/chirp_10min_48k.wav")
+    p = add("phone-check", cmd_phone_check, "8.2: band and direct-path check of a recording")
+    p.add_argument("wav")
+    p.add_argument("--png", default="reports/phone_check.png")
+    p = add("process-recording", cmd_process, "8.3: breathing from a real recording")
+    p.add_argument("wav")
+    p.add_argument("--mode", default="adult")
+    p.add_argument("--out", default="reports/recording")
+    p = add("parity", cmd_parity, "8.6: python vectors for the kotlin parity tests")
+    p.add_argument("--out", default="app/src/test/resources/parity")
+    p = add("export", cmd_export, "8.7: sonar params, rbd model json, yamnet for the app")
+    p.add_argument("--assets", default="app/src/main/assets")
+    p.add_argument("--results")
+    p.add_argument("--yamnet", action="store_true")
+    p = add("power", cmd_power, "10.4: hanley-mcneil ci for a planned pilot")
+    p.add_argument("--auc", type=float, default=0.85)
+    p.add_argument("--pos", type=int, default=30)
+    p.add_argument("--neg", type=int, default=30)
+    p = add("bland-altman", cmd_bland_altman, "9.4: phone vs belt breathing rate")
+    p.add_argument("--phone", required=True)
+    p.add_argument("--belt", required=True)
+    p.add_argument("--offset", type=float, default=0.0)
+    p = add("stage3", cmd_stage3, "9.6: scripted-trial recall, false alarms and delay")
+    p.add_argument("--video", required=True)
+    p.add_argument("--app", required=True)
+    p.add_argument("--quiet-hours", type=float, required=True)
+    p = add("demo", cmd_demo, "synthetic end-to-end dry run of phases 2-7")
+    p.add_argument("--workdir", default="data/demo")
+    p.add_argument("--hours", type=float, default=6.0)
+    p.add_argument("--versions", type=int, default=2)
+    p.add_argument("--stager", default="gbt")
+    p.add_argument("--jobs", type=int, default=2)
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

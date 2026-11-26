@@ -195,7 +195,8 @@ class RangeMapSimulator:
 
     def _add(self, x: np.ndarray, r: np.ndarray, rho: float) -> None:
         cfg = self.cfg
-        pos = r / cfg.range_bin_m
+        # a 10 ms chirp is unambiguous only to 1.715 m; farther echoes fold back
+        pos = np.mod(r, cfg.unambiguous_range_m) / cfg.range_bin_m
         a = rho / np.maximum(r, 0.05) ** 2
         ph = np.exp(1j * cfg.phase_for_displacement(r)) * a
         base = np.round(pos).astype(np.int64)
