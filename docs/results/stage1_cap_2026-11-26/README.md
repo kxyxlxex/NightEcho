@@ -76,5 +76,27 @@ All numbers come from `summary.json`; per-subject risks are in
 4. More subjects: MESA (NSRR request) for staging; RBD numbers in CAP are
    fixed, so a clinical partner (Stage 4) is the real route to more RBD nights.
 
+## Exploratory follow-up: pre-training (not pre-registered)
+
+The secondary stager was pre-trained on simulated sonar from 200 PhysioNet
+2018 nights (`models/stager_pretrained.pt`; held-out PhysioNet kappa 0.34,
+REM recall 0.69). Staging on the same 24 CAP subjects, 4 folds grouped by
+subject (`staging_check_*.json`):
+
+| stager | kappa | REM recall | REM recall, RBD | REM recall, healthy |
+|---|---|---|---|---|
+| gradient-boosted (Stage 1) | 0.21 | 0.34 | 0.29 | n/a |
+| CNN-BiLSTM from scratch | 0.13 | 0.35 | 0.30 | 0.61 |
+| CNN-BiLSTM pre-trained, no fine-tuning | 0.17 | 0.37 | 0.30 | 0.50 |
+| CNN-BiLSTM pre-trained + fine-tuned | 0.22 | 0.35 | 0.25 | 0.75 |
+
+Pre-training helps the network (kappa 0.13 to 0.22) but only matches the
+gradient-boosted stager, so the full pre-registered secondary grid (about 60
+CPU hours) is unlikely to change the Stage 1 verdict. The clearest finding is
+the RBD trap itself: REM recall is 0.75 in the healthy subject but 0.25 in RBD
+subjects. The next fix should target it directly (step 4.6 features, a REM gate
+that does not depend on low movement, or a whole-night movement index as the
+proposal's fallback), followed by a new pre-registration.
+
 No CAP-trained model was exported to the phone: `nightecho final-model` should
 be run only after a Stage 1 run meets its target.

@@ -328,3 +328,14 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
   the gated model; staging kappa 0.21 with REM recall 0.34. Full write-up,
   likely reasons and next steps: [Stage 1 results](results/stage1_cap_2026-11-26/README.md).
 - No CAP-trained model was exported to the phone.
+
+### Pre-training on PhysioNet 2018 (approved: 200 nights, about 27 GB streamed)
+
+- Streamed 200 training nights (download, preprocess the chest, abdomen and
+  airflow belts, delete), simulated one sonar version each, and pre-trained
+  the CNN-BiLSTM for 20 epochs on 180 nights (about 15 min on the Codespace CPU).
+  Held-out 20 nights: kappa 0.34, REM recall 0.69. Weights in `models/`.
+- Exploratory CAP check (4 folds by subject): pre-training lifts the network
+  from kappa 0.13 to 0.22, about the same as the gradient-boosted stager.
+  REM recall is 0.75 in the healthy subject but 0.25 in RBD subjects: the RBD
+  trap the proposal warned about. Details in the Stage 1 results folder.
