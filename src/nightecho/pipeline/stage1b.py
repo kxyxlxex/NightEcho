@@ -164,6 +164,7 @@ def staging_counts(target: np.ndarray, probs: np.ndarray, moving: np.ndarray, us
 def run_fold(store: SimStore, splits: dict, repeat: int, fold_i: int, subjects: pd.DataFrame,
              cfg: Stage1bConfig, out_dir: Path) -> dict:
     t0 = time.time()
+    SimStore.clear_cache()
     fold = splits["repeats"][repeat]["outer"][fold_i]
     test_s, train_s = fold["test"], fold["train"]
     audit = FitAudit()

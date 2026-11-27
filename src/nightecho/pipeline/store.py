@@ -62,6 +62,12 @@ class SimStore:
         sig = night_inputs(s.breath_mm, s.motion, s.quality, s.n_epochs)
         return sig, to_three_class(s.stages).astype(np.int64)
 
+    @staticmethod
+    def clear_cache() -> None:
+        """the caches live on the class, so a worker running many folds keeps every store's nights; clear per fold."""
+        for f in (SimStore.features, SimStore.disturbances, SimStore.sim, SimStore.signals):
+            f.cache_clear()
+
     def feature_frame(self, keys) -> pd.DataFrame:
         return pd.concat([self.features(s, v) for s, v in keys], ignore_index=True)
 
