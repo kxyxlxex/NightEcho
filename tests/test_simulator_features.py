@@ -125,3 +125,25 @@ class FlatBeltTests(unittest.TestCase):
         belt[7 * 300 + 5] = np.nan                               # clipped sample
         m = unusable_belt_epochs(belt, 20)
         self.assertEqual(np.flatnonzero(m).tolist(), [3, 7])
+
+
+class QuietContextTests(unittest.TestCase):
+    def test_movement_does_not_hide_surrounding_breathing(self):
+        import pandas as pd
+        from nightecho.features.context import quiet_context_features
+        n = 60
+        df = pd.DataFrame({"br_rate": np.full(n, 14.0), "br_cv": np.full(n, 0.05), "br_depth": np.full(n, 5.0),
+                           "br_regularity": np.full(n, 0.9), "br_valid": np.ones(n),
+                           "mv_count": np.zeros(n), "mv_duration": np.zeros(n), "sig_missing": np.zeros(n)})
+        df.loc[30:, "br_cv"] = 0.3                      # irregular, rem-like
+        df.loc[30:, "br_rate"] = np.tile([12.0, 18.0], 15)
+        df.loc[45, ["br_cv", "mv_count", "mv_duration"]] = [1.5, 1, 8.0]   # movement corrupts one epoch
+        df.loc[50, "sig_missing"] = 1.0
+        df.loc[50, "br_cv"] = 0.0                       # filled belt, must not count
+        q = quiet_context_features(df, half_width=5)
+        self.assertAlmostEqual(q.loc[45, "qc_br_cv"], 0.3)
+        self.assertAlmostEqual(q.loc[10, "qc_br_cv"], 0.05)
+        self.assertAlmostEqual(q.loc[45, "qc_quiet_frac"], 9 / 11)
+        self.assertGreater(q.loc[45, "qc_rate_sd"], 2.5)
+        self.assertAlmostEqual(q.loc[10, "qc_rate_sd"], 0.0)
+        self.assertEqual(q.loc[48, "qc_br_cv"], 0.3)

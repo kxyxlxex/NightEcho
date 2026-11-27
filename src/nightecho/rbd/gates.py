@@ -7,7 +7,20 @@ Each gate removes one known rbd lookalike:
   disturbance ends (removes apnea arousals; they are logged separately),
 * range gate: keeps events from the sleeper's chest and leg zone and drops
   partner and pet movement.
-Kotlin port: ``RbdNight.kt``.
+Kotlin port: ``RbdNight.kt`` (stage 1 rule only; the context gate below is
+ported once a run with it meets its target).
+
+Context gate (stage 1b, against the rbd trap of step 4.6): a movement corrupts
+its own epoch, so the stager calls rem epochs with rbd movement wake. With
+``context_epochs > 0`` each epoch also gets the mean stage probabilities of the
+quiet epochs (no movement burst, recorded) within +-context_epochs, and the
+gate uses the more rem-like of the two (higher rem, lower wake). So the
+context can rescue a movement that sits inside a rem-like stretch, but it
+never removes rem evidence the epoch itself carries (rem packed with movement
+has few quiet epochs, and those may lie outside it).
+With ``rem_share`` set, tau is per night: the most rem-like share of the
+detected sleep counts as rem, which does not depend on the stager's
+calibration.
 """
 
 from __future__ import annotations
@@ -26,6 +39,55 @@ class GateConfig:
     pause_after_s: float = 10.0
     pause_before_s: float = 2.0
     min_sleeper_frac: float = 0.5
+    context_epochs: int = 0
+    min_quiet: int = 3
+    rem_share: float | None = None
+
+
+def moving_epochs(bursts: pd.DataFrame | None, n_epochs: int) -> np.ndarray:
+    """epochs touched by any movement burst."""
+    out = np.zeros(n_epochs, bool)
+    if bursts is None or not len(bursts) or n_epochs == 0:
+        return out
+    st = bursts["start_s"].to_numpy(dtype=float)
+    en = np.maximum(bursts["end_s"].to_numpy(dtype=float), st)
+    a = np.clip((st // EPOCH_S).astype(int), 0, n_epochs - 1)
+    b = np.clip((np.ceil(en / EPOCH_S) - 1).astype(int), 0, n_epochs - 1)
+    for i, j in zip(a, np.maximum(a, b)):
+        out[i: j + 1] = True
+    return out
+
+
+def context_probs(p: np.ndarray, quiet: np.ndarray, half_width: int, min_quiet: int = 3) -> np.ndarray:
+    """mean of p over the quiet epochs within +-half_width.
+
+    epochs with fewer than min_quiet quiet neighbours keep their own value.
+    """
+    p = np.asarray(p, dtype=float)
+    q = np.asarray(quiet, bool) & np.isfinite(p)
+    n = len(p)
+    if half_width <= 0 or not n:
+        return p.copy()
+    c_num = np.concatenate([[0.0], np.cumsum(np.where(q, p, 0.0))])
+    c_den = np.concatenate([[0.0], np.cumsum(q.astype(float))])
+    i = np.arange(n)
+    lo, hi = np.maximum(0, i - half_width), np.minimum(n, i + half_width + 1)
+    num, den = c_num[hi] - c_num[lo], c_den[hi] - c_den[lo]
+    out = p.copy()
+    ok = den >= min_quiet
+    out[ok] = num[ok] / den[ok]
+    return out
+
+
+def gate_probs(p_rem: np.ndarray, p_wake: np.ndarray, quiet: np.ndarray, cfg: GateConfig) -> tuple[np.ndarray, np.ndarray]:
+    """rem and wake probabilities the gate uses: own epoch or quiet context, whichever is more rem-like."""
+    p_rem = np.asarray(p_rem, dtype=float)
+    p_wake = np.asarray(p_wake, dtype=float)
+    if cfg.context_epochs <= 0:
+        return p_rem, p_wake
+    r = context_probs(p_rem, quiet, cfg.context_epochs, cfg.min_quiet)
+    w = context_probs(p_wake, quiet, cfg.context_epochs, cfg.min_quiet)
+    return np.maximum(p_rem, r), np.minimum(p_wake, w)
 
 
 def candidate_events(bursts: pd.DataFrame | None, vocal: pd.DataFrame | None = None) -> pd.DataFrame:

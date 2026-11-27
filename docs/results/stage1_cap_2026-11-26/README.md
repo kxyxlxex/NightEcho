@@ -76,6 +76,10 @@ All numbers come from `summary.json`; per-subject risks are in
 4. More subjects: MESA (NSRR request) for staging; RBD numbers in CAP are
    fixed, so a clinical partner (Stage 4) is the real route to more RBD nights.
 
+Steps 2 and 3 are now drafted as Stage 1b (context gate, fixed tau,
+quiet-context stager features, staging-free fallback, repeated 4-fold):
+[`docs/analysis_plan_stage1b.md`](../../analysis_plan_stage1b.md), not yet run.
+
 ## Exploratory follow-up: pre-training (not pre-registered)
 
 The secondary stager was pre-trained on simulated sonar from 200 PhysioNet

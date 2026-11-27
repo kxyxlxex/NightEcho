@@ -339,3 +339,21 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
   from kappa 0.13 to 0.22, about the same as the gradient-boosted stager.
   REM recall is 0.75 in the healthy subject but 0.25 in RBD subjects: the RBD
   trap the proposal warned about. Details in the Stage 1 results folder.
+
+### Stage 1b: building the RBD-trap fix (not yet run on CAP)
+
+- Context gate: a movement corrupts its own epoch, so each epoch also gets the
+  stage probabilities of quiet epochs within +-5 minutes, and the gate takes
+  the more REM-like of the two. The first version used the context alone; on
+  synthetic nights, where RBD REM is packed with movement, it cut REM recall on
+  RBD movement epochs from 0.87 to 0.67, so the context may now only add REM
+  evidence.
+- Quiet-context breathing features for the stager, a staging-free movement
+  index (no periodic series, no apnea arousals, sleeper zone only), and
+  repeated stratified 4-fold cross-validation (10 repeats, splits locked).
+- Synthetic dev check: no harm (REM movement epochs still accepted 0.86,
+  non-REM movement epochs 0.06). The synthetic generator does not show the
+  trap, so only CAP can show whether the fix helps.
+- Drafted the pre-registration: [Stage 1b analysis plan](analysis_plan_stage1b.md).
+  The CAP cohort is not blind any more, so a pass would not be confirmatory.
+

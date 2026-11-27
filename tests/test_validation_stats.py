@@ -123,3 +123,60 @@ class ReportFigureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = figure(subj, summary, Path(d) / "f.png")
             self.assertTrue(p.exists())
+
+
+class RepeatedSplitTests(unittest.TestCase):
+    def test_every_repeat_partitions_subjects_and_is_stratified(self):
+        from nightecho.validation.leakage import check_repeated_splits
+        from nightecho.validation.splits import make_repeated_splits
+        subs = [f"s{i:02d}" for i in range(24)]
+        labels = [1] * 12 + [0] * 12
+        sp = make_repeated_splits(subs, labels, repeats=3)
+        check_repeated_splits(sp)
+        lab = dict(zip(sp["subjects"], sp["labels"]))
+        tests = []
+        for rep in sp["repeats"]:
+            self.assertEqual(len(rep["outer"]), 4)
+            for f in rep["outer"]:
+                self.assertEqual(sum(lab[s] for s in f["test"]), 3)
+                self.assertEqual(len(f["inner"]), 4)
+            tests.append(tuple(sorted(rep["outer"][0]["test"])))
+        self.assertEqual(len(set(tests)), 3)   # repeats differ
+        self.assertEqual(make_repeated_splits(subs, labels, repeats=3)["repeats"], sp["repeats"])
+
+    def test_broken_repeat_is_caught(self):
+        from nightecho.validation.leakage import check_repeated_splits
+        from nightecho.validation.splits import make_repeated_splits
+        sp = make_repeated_splits([f"s{i}" for i in range(16)], [1] * 8 + [0] * 8, repeats=2)
+        f = sp["repeats"][1]["outer"][0]
+        f["train"].append(f["test"][0])
+        with self.assertRaises(LeakageError):
+            check_repeated_splits(sp)
+
+
+class AucUncertaintyTests(unittest.TestCase):
+    def test_delong_ci_and_permutation(self):
+        rng = np.random.default_rng(0)
+        y = np.r_[np.ones(12), np.zeros(12)].astype(int)
+        s = y + rng.normal(0, 0.8, 24)
+        d = stats.delong_ci(y, s)
+        b = stats.bootstrap_auc_ci(y, s)
+        self.assertAlmostEqual(d["auc"], b["auc"])
+        self.assertLess(d["ci_low"], d["auc"])
+        self.assertGreater(d["ci_high"], d["auc"])
+        self.assertAlmostEqual(d["ci_high"] - d["ci_low"], b["ci_high"] - b["ci_low"], delta=0.12)
+        p = stats.permutation_auc_p(y, y + 0.0, n_perm=2000)
+        self.assertLess(p["p_one_sided"], 0.001)
+        self.assertAlmostEqual(p["null_mean"], 0.5, delta=0.02)
+        p = stats.permutation_auc_p(y, rng.normal(size=24), n_perm=2000)
+        self.assertGreater(p["p_one_sided"], 0.01)
+
+    def test_kappa_from_confusion(self):
+        from sklearn.metrics import cohen_kappa_score
+        from nightecho.validation.report_1b import kappa_from_confusion
+        rng = np.random.default_rng(1)
+        a, b = rng.integers(0, 3, 300), rng.integers(0, 3, 300)
+        b[:200] = a[:200]
+        conf = np.zeros((3, 3), int)
+        np.add.at(conf, (a, b), 1)
+        self.assertAlmostEqual(kappa_from_confusion(conf), cohen_kappa_score(a, b))

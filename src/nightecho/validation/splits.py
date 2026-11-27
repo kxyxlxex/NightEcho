@@ -52,6 +52,46 @@ def make_splits(subjects: list[str], labels: list[int], n_inner: int = 4, seed: 
     }
 
 
+def make_repeated_splits(subjects: list[str], labels: list[int], repeats: int = 10, n_outer: int = 4,
+                         n_inner: int = 4, seed: int = DEFAULT_SEED, note: str = "") -> dict:
+    """stage 1b: repeated stratified k-fold over subjects, each with inner folds.
+
+    leave-one-out auc is biased and very variable at 24 subjects; repeating a
+    stratified 4-fold split averages out the luck of any one split.
+    """
+    order = np.argsort(subjects)
+    subjects = [subjects[i] for i in order]
+    labels = np.array([int(labels[i]) for i in order])
+    if len(set(subjects)) != len(subjects):
+        raise ValueError("subject ids must be unique")
+    reps = []
+    for r in range(repeats):
+        outer = []
+        skf = StratifiedKFold(n_splits=n_outer, shuffle=True, random_state=seed + 1000 * r)
+        for f, (tr, te) in enumerate(skf.split(np.zeros(len(subjects)), labels)):
+            train = [subjects[j] for j in tr]
+            y = labels[tr]
+            k = min(n_inner, int(min(y.sum(), len(y) - y.sum())))
+            inner = []
+            if k >= 2:
+                iskf = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed + 1000 * r + 1 + f)
+                for itr, ite in iskf.split(np.zeros(len(train)), y):
+                    inner.append({"train": [train[j] for j in itr], "test": [train[j] for j in ite]})
+            outer.append({"fold": f, "test": [subjects[j] for j in te], "train": train, "inner": inner})
+        reps.append({"repeat": r, "outer": outer})
+    return {
+        "schema": 2,
+        "created": date.today().isoformat(),
+        "seed": seed,
+        "rule": (f"{repeats} repeats of stratified {n_outer}-fold cross-validation over subjects; "
+                 f"{n_inner} inner folds stratified by rbd label; versions follow subjects"),
+        "note": note,
+        "subjects": subjects,
+        "labels": labels.tolist(),
+        "repeats": reps,
+    }
+
+
 def _canonical(splits: dict) -> bytes:
     return json.dumps(splits, sort_keys=True, separators=(",", ":")).encode()
 

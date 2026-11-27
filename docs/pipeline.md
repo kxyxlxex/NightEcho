@@ -55,6 +55,14 @@ The full grid is 103 x 9 x 4 = 3,708 stager fits. On a GPU notebook (Colab or
 Kaggle) split the run with `--folds 0-25`, `--folds 26-51` and so on; results
 are written per fold and runs resume.
 
+Stage 1b (the RBD-trap fix, plan in [`analysis_plan_stage1b.md`](analysis_plan_stage1b.md)):
+
+| step | command |
+|---|---|
+| repeated splits, locked | `nightecho splits --cohort data/metadata/cohort.csv --repeats 10 --out data/metadata/splits_stage1b.json` then `--lock` |
+| run (10 repeats x 4 folds, two stagers) | `nightecho stage1b --jobs 2` (`--repeats 0-4` to split across machines) |
+| statistics and table | `nightecho report-1b` |
+
 ## Phase 8: phone
 
 | step | where |

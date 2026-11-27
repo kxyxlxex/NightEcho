@@ -66,6 +66,33 @@ def delong_test(y, s1, s2) -> dict:
     return {"auc1": float(aucs[0]), "auc2": float(aucs[1]), "diff": float(diff), "z": float(z), "p": float(p)}
 
 
+def delong_ci(y, s, alpha: float = 0.05) -> dict:
+    """auc with its delong standard error and normal ci (clipped to 0-1)."""
+    y = np.asarray(y).astype(int)
+    s = np.asarray(s, float)
+    pos, neg = s[y == 1], s[y == 0]
+    m, n = len(pos), len(neg)
+    if m < 2 or n < 2:
+        return {"auc": auc(y, s), "se": float("nan"), "ci_low": float("nan"), "ci_high": float("nan")}
+    tx, ty, tz = _midrank(pos), _midrank(neg), _midrank(np.concatenate([pos, neg]))
+    a = tz[:m].sum() / (m * n) - (m + 1.0) / (2.0 * n)
+    v01 = (tz[:m] - tx) / n
+    v10 = 1.0 - (tz[m:] - ty) / m
+    se = math.sqrt(np.var(v01, ddof=1) / m + np.var(v10, ddof=1) / n)
+    z = stats.norm.ppf(1 - alpha / 2)
+    return {"auc": float(a), "se": float(se), "ci_low": float(max(0.0, a - z * se)), "ci_high": float(min(1.0, a + z * se))}
+
+
+def permutation_auc_p(y, s, n_perm: int = 10000, seed: int = 0) -> dict:
+    """one-sided p for auc > 0.5: share of label shuffles with an auc at least as high."""
+    y, s = np.asarray(y).astype(int), np.asarray(s, float)
+    obs = auc(y, s)
+    rng = np.random.default_rng(seed)
+    null = np.array([roc_auc_score(rng.permutation(y), s) for _ in range(n_perm)])
+    return {"auc": obs, "p_one_sided": float((1 + (null >= obs - 1e-12).sum()) / (1 + n_perm)),
+            "null_mean": float(null.mean()), "null_95": float(np.percentile(null, 95)), "n_perm": n_perm}
+
+
 def wilcoxon_paired(a, b) -> dict:
     a, b = np.asarray(a, float), np.asarray(b, float)
     ok = np.isfinite(a) & np.isfinite(b)

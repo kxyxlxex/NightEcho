@@ -99,3 +99,89 @@ class AutismTests(unittest.TestCase):
         self.assertEqual(m["wakings"], 1)
         rep = autism.weekly_parent_report([{"date": "2027-01-02", **m, "tags": ["melatonin"]}])
         self.assertIn("does not diagnose", rep)
+
+
+class ContextGateTests(unittest.TestCase):
+    """stage 1b: the rbd trap and the context gate."""
+
+    def _night(self):
+        rng = np.random.default_rng(0)
+        n_ep = 960
+        p_rem = rng.uniform(0.02, 0.08, n_ep)
+        p_rem[200:300] = rng.uniform(0.7, 0.9, 100)      # two 50-minute rem periods (21% of sleep)
+        p_rem[600:700] = rng.uniform(0.7, 0.9, 100)
+        p_wake = np.full(n_ep, 0.1)
+        trap = [210, 230, 250, 270, 620, 660]            # rbd movements in rem
+        p_rem[trap] = 0.05                               # movement makes the epoch look like wake
+        p_wake[trap] = 0.9
+        rows = [(e * 30 + 10, e * 30 + 13, 3, 30, 0.9, 0.0, 0.5) for e in trap]
+        rows += [(400 * 30 + 25 * i, 400 * 30 + 25 * i + 2, 2, 20, 0.9, 0.0, 0.2) for i in range(8)]  # plm in nrem
+        return _bursts(rows), p_rem, p_wake, n_ep
+
+    def test_own_epoch_gate_drops_rbd_movements(self):
+        b, p_rem, p_wake, n_ep = self._night()
+        f = night_features(b, p_rem, p_wake, [], np.full(n_ep * 30, 12), np.ones(n_ep * 300), cfg=GateConfig(tau=0.5))
+        self.assertEqual(f["n_kept"], 0)
+
+    def test_context_gate_keeps_rem_movements_and_drops_nrem_ones(self):
+        b, p_rem, p_wake, n_ep = self._night()
+        for cfg in (GateConfig(context_epochs=10, rem_share=0.2), GateConfig(context_epochs=10, tau=0.5)):
+            f = night_features(b, p_rem, p_wake, [], np.full(n_ep * 30, 12), np.ones(n_ep * 300), cfg=cfg)
+            self.assertEqual(f["n_kept"], 6, cfg)
+            self.assertEqual(f["n_removed_rem"], 8, cfg)
+
+    def test_night_share_sets_tau_per_night(self):
+        b, p_rem, p_wake, n_ep = self._night()
+        f = night_features(b, 0.5 * p_rem, p_wake, [], np.full(n_ep * 30, 12), np.ones(n_ep * 300),
+                           cfg=GateConfig(context_epochs=10, rem_share=0.2))
+        # halving every rem probability changes tau but not which epochs count as rem
+        self.assertEqual(f["n_kept"], 6)
+        self.assertLess(f["tau_night"], 0.5)
+
+    def test_context_never_removes_rem_the_epoch_shows(self):
+        # rem packed with movement: the only quiet neighbours are nrem, but each epoch still looks like rem
+        n_ep = 960
+        p_rem = np.full(n_ep, 0.05)
+        p_rem[200:221] = 0.8
+        p_wake = np.full(n_ep, 0.1)
+        b = _bursts([(e * 30 + 10, e * 30 + 13, 3, 30, 0.9, 0.0, 0.5) for e in range(201, 220)])
+        own = night_features(b, p_rem, p_wake, [], np.full(n_ep * 30, 12), np.ones(n_ep * 300), cfg=GateConfig(tau=0.5))
+        ctx = night_features(b, p_rem, p_wake, [], np.full(n_ep * 30, 12), np.ones(n_ep * 300),
+                             cfg=GateConfig(context_epochs=10, tau=0.5))
+        self.assertEqual(own["n_kept"], 19)
+        self.assertEqual(ctx["n_kept"], 19)
+        self.assertAlmostEqual(ctx["rem_hours"], own["rem_hours"])
+
+    def test_context_probs_ignore_moving_epochs(self):
+        from nightecho.rbd.gates import context_probs, moving_epochs
+        p = np.array([0.8, 0.8, 0.0, 0.8, 0.8, 0.1, 0.1])
+        moving = moving_epochs(_bursts([(65, 70, 5, 20, 0.9, 0, 0.5)]), 7)
+        self.assertEqual(np.flatnonzero(moving).tolist(), [2])
+        out = context_probs(p, ~moving, 1, min_quiet=2)
+        self.assertAlmostEqual(out[2], 0.8)
+        self.assertAlmostEqual(out[5], (0.8 + 0.1 + 0.1) / 3)
+        # too few quiet neighbours keeps the epoch's own value
+        self.assertAlmostEqual(context_probs(p, ~moving, 1, min_quiet=3)[2], 0.0)
+
+    def test_burst_across_epoch_boundary_marks_both(self):
+        from nightecho.rbd.gates import moving_epochs
+        self.assertEqual(np.flatnonzero(moving_epochs(_bursts([(58, 62, 4, 20, 0.9, 0, 0.5)]), 4)).tolist(), [1, 2])
+
+
+class WholeNightIndexTests(unittest.TestCase):
+    def test_periodic_partner_and_apnea_movements_are_removed(self):
+        from nightecho.rbd.index import whole_night_features
+        rows = [(1000 + 20 * i, 1002 + 20 * i, 2, 20, 0.9, 0.0, 0.1) for i in range(6)]   # plm series
+        rows += [(5000, 5003, 3, 40, 0.9, 0.0, 0.6), (9000, 9002, 2, 40, 0.9, 0.0, 0.6),
+                 (20000, 20004, 4, 40, 0.9, 0.0, 0.6)]                                    # isolated
+        rows += [(12000, 12002, 2, 30, 0.1, 0.8, 0.0)]                                    # partner
+        rows += [(15005, 15007, 2, 30, 0.9, 0.0, 0.5)]                                    # after apnea
+        dist = [{"start_s": 14980.0, "end_s": 15000.0, "recovery": True}]
+        f = whole_night_features(_bursts(rows), dist, hours=6.0)
+        self.assertAlmostEqual(f["wn_index"], 3 / 6.0)
+        self.assertAlmostEqual(f["wn_periodic_frac"], 6 / 10)
+        self.assertAlmostEqual(f["wn_second_half_share"], 1 / 3)
+
+    def test_no_bursts(self):
+        from nightecho.rbd.index import whole_night_features
+        self.assertEqual(whole_night_features(None, [], 6.0)["wn_index"], 0.0)

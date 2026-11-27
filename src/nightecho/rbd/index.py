@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 
 from ..sim.limb import periodic_series
-from .gates import EPOCH_S, GateConfig, apply_gates, candidate_events
+from .gates import EPOCH_S, GateConfig, apply_gates, candidate_events, gate_probs, moving_epochs
 
 MIN_REM_HOURS = 1.0 / 6.0
 
@@ -23,19 +25,27 @@ def night_features(bursts: pd.DataFrame | None, p_rem: np.ndarray, p_wake: np.nd
 
     usable marks recorded epochs; the rest (clipped sleep-lab belt) count as not
     recorded: no sleep time, no rem time, and their events are dropped.
+
+    with cfg.context_epochs > 0 each epoch may borrow rem evidence from its
+    quiet neighbours, and with cfg.rem_share the rem threshold is set per night
+    (see gates.py).
     """
     p_rem = np.asarray(p_rem, dtype=float)
     p_wake = np.asarray(p_wake, dtype=float)
     n_ep = len(p_rem)
     usable = np.ones(n_ep, bool) if usable is None else np.asarray(usable, bool)[:n_ep]
     hours_total = usable.sum() * EPOCH_S / 3600.0
-    sleep = (p_wake < 0.5) & usable
     if bursts is not None and len(bursts):
         ep_b = np.minimum((bursts["start_s"].to_numpy(dtype=float) // EPOCH_S).astype(int), n_ep - 1)
         bursts = bursts[usable[ep_b]]
     if vocal is not None and len(vocal):
         ep_v = np.minimum((vocal["time_s"].to_numpy(dtype=float) // EPOCH_S).astype(int), n_ep - 1)
         vocal = vocal[usable[ep_v]]
+    if cfg.context_epochs > 0:
+        p_rem, p_wake = gate_probs(p_rem, p_wake, usable & ~moving_epochs(bursts, n_ep), cfg)
+    sleep = (p_wake < 0.5) & usable
+    if cfg.rem_share is not None and sleep.any():
+        cfg = replace(cfg, tau=float(np.quantile(p_rem[sleep], 1.0 - cfg.rem_share)))
     rem_like = sleep & (p_rem >= cfg.tau)
     nrem_like = sleep & ~rem_like
     sleep_h = sleep.sum() * EPOCH_S / 3600.0
@@ -68,6 +78,7 @@ def night_features(bursts: pd.DataFrame | None, p_rem: np.ndarray, p_wake: np.nd
     m = np.asarray(motion, dtype=float)
     return {
         "rbd_index": index,
+        "tau_night": float(cfg.tau),
         "n_candidates": int(len(events)),
         "n_kept": int(len(kept)),
         "n_removed_rem": int((gated["removed_by"] == "rem_gate").sum()) if len(gated) else 0,
@@ -87,12 +98,43 @@ def night_features(bursts: pd.DataFrame | None, p_rem: np.ndarray, p_wake: np.nd
         "mo_bursts_per_h": len(b) / max(hours_total, 1e-9),
         "mo_vigor_median": float(np.median(b["peak_rel"])) if len(b) else 0.0,
         "mo_motion_log_mean": float(np.log1p(np.nanmean(m))) if np.isfinite(m).any() else float("nan"),
+        **whole_night_features(bursts, disturbances, hours_total, cfg),
+    }
+
+
+def whole_night_features(bursts: pd.DataFrame | None, disturbances: list[dict], hours: float,
+                         cfg: GateConfig = GateConfig()) -> dict:
+    """staging-free fallback index (proposal risk table: rem detection too weak).
+
+    sleeper-zone movements (range gate) that are not part of a periodic leg
+    movement series and do not follow a breathing disturbance, per recorded
+    hour. no stage probabilities are used.
+    """
+    ev = candidate_events(bursts)
+    ev = ev[ev["source"] == "motion"].reset_index(drop=True)
+    empty = {"wn_index": 0.0, "wn_periodic_frac": 0.0, "wn_second_half_share": 0.0}
+    if not len(ev):
+        return empty
+    ones = np.ones(1)
+    sleeper = apply_gates(ev, ones, [], cfg, rem=False, pause=False, range_gate=True)
+    sleeper = sleeper[sleeper["kept"]].sort_values("start_s").reset_index(drop=True)
+    if not len(sleeper):
+        return empty
+    periodic = periodic_series(sleeper["start_s"].to_numpy(dtype=float))
+    paused = ~apply_gates(sleeper, ones, disturbances, cfg, rem=False, pause=True, range_gate=False)["kept"].to_numpy()
+    keep = ~periodic & ~paused
+    starts = sleeper["start_s"].to_numpy(dtype=float)[keep]
+    return {
+        "wn_index": float(keep.sum() / max(hours, MIN_REM_HOURS)),
+        "wn_periodic_frac": float(periodic.mean()),
+        "wn_second_half_share": float((starts >= hours * 1800.0).mean()) if len(starts) else 0.0,
     }
 
 
 NIGHT_COLUMNS = ["event_duration_median", "event_vigor_median", "vocal_overlap", "second_half_share",
                  "nrem_rate", "nrem_periodicity"]
 MOTION_ONLY = ["mo_bursts_per_h", "mo_vigor_median", "mo_motion_log_mean"]
+WHOLE_NIGHT = ["wn_index", "wn_periodic_frac", "wn_second_half_share"]
 
 
 def subject_features(nights: pd.DataFrame, intake: dict | None = None, require_valid: bool = True) -> dict:
@@ -109,8 +151,9 @@ def subject_features(nights: pd.DataFrame, intake: dict | None = None, require_v
         out["rbd_index_median"] = out["rbd_index_spread"] = float("nan")
         for c in NIGHT_COLUMNS:
             out[c] = float("nan")
-    for c in MOTION_ONLY:
-        out[c] = float(np.nanmedian(nights[c].to_numpy(dtype=float))) if len(nights) else float("nan")
+    for c in MOTION_ONLY + WHOLE_NIGHT:
+        if c in nights.columns:
+            out[c] = float(np.nanmedian(nights[c].to_numpy(dtype=float))) if len(nights) else float("nan")
     intake = intake or {}
     out["age"] = float(intake.get("age", np.nan))
     out["antidepressant"] = float(intake.get("antidepressant", np.nan))

@@ -76,3 +76,48 @@ def context_features(df: pd.DataFrame, start_clock_s: float, epoch_s: int = 30) 
             name = f"{col}_{'m' if k < 0 else 'p'}{abs(k)}"
             out[name] = df[col].shift(-k)
     return out
+
+
+QC_COLUMNS = ("qc_quiet_frac", "qc_br_cv", "qc_br_regularity", "qc_rate_sd", "qc_depth_cv", "qc_rate_rel")
+
+
+def quiet_context_features(df: pd.DataFrame, half_width: int = 10, min_quiet: int = 3) -> pd.DataFrame:
+    """step 4.6 against the rbd trap: breathing over the quiet epochs nearby.
+
+    quiet epochs have no movement, mostly valid breathing and a recorded belt.
+    each epoch gets the breathing of the quiet epochs within +-half_width
+    (5 minutes either side by default), so a movement inside the epoch does not
+    hide whether the surrounding minutes look like rem (irregular rate and
+    depth) or nrem (steady). stage 1b only; stage 1 used the plain columns.
+    """
+    n = len(df)
+    quiet = (df["mv_count"].to_numpy(float) <= 0) & (df["mv_duration"].to_numpy(float) <= 0)
+    quiet &= np.nan_to_num(df["br_valid"].to_numpy(float)) >= 0.8
+    if "sig_missing" in df.columns:
+        quiet &= df["sig_missing"].to_numpy(float) < 0.5
+    rate = df["br_rate"].to_numpy(float)
+    cv = df["br_cv"].to_numpy(float)
+    reg = df["br_regularity"].to_numpy(float)
+    dep = df["br_depth"].to_numpy(float)
+    night_rate = np.nanmedian(rate[quiet]) if np.isfinite(rate[quiet]).any() else np.nan
+    out = {c: np.full(n, np.nan) for c in QC_COLUMNS}
+    for i in range(n):
+        lo, hi = max(0, i - half_width), min(n, i + half_width + 1)
+        q = quiet[lo:hi]
+        out["qc_quiet_frac"][i] = q.mean()
+        if q.sum() < min_quiet:
+            continue
+        r, d = rate[lo:hi][q], dep[lo:hi][q]
+        r, d = r[np.isfinite(r)], d[np.isfinite(d)]
+        c, g = cv[lo:hi][q], reg[lo:hi][q]
+        if np.isfinite(c).any():
+            out["qc_br_cv"][i] = np.nanmedian(c)
+        if np.isfinite(g).any():
+            out["qc_br_regularity"][i] = np.nanmedian(g)
+        if len(r) >= min_quiet:
+            out["qc_rate_sd"][i] = np.std(r)
+            if np.isfinite(night_rate) and night_rate > 0:
+                out["qc_rate_rel"][i] = np.median(r) / night_rate
+        if len(d) >= min_quiet and np.mean(d) > 0:
+            out["qc_depth_cv"][i] = np.std(d) / np.mean(d)
+    return pd.DataFrame(out, index=df.index)

@@ -129,10 +129,41 @@ class Stage1SmokeTest(unittest.TestCase):
         self.assertTrue({"temperature", "stager_refit", "rem_gate_tau", "classifier_xgb_gated"} <= comps)
 
 
+@unittest.skipUnless(HAS_XGB, "xgboost not installed")
+class Stage1bSmokeTest(unittest.TestCase):
+    def test_synthetic_repeated_cv_runs_with_leakage_checks(self):
+        args = build_parser()
+        with tempfile.TemporaryDirectory() as d:
+            groups = json.dumps({"rbd": 4, "plm": 2, "control": 2})
+            for argv in (["synthetic", "--groups", groups, "--hours", "1.5", "--out", f"{d}/psg"],
+                         ["simulate", "--input", f"{d}/psg", "--out", f"{d}/sim", "--features", f"{d}/feat",
+                          "--versions", "1", "--jobs", "1"],
+                         ["splits", "--sim", f"{d}/sim", "--features", f"{d}/feat", "--repeats", "1",
+                          "--out", f"{d}/s.json"],
+                         ["splits", "--out", f"{d}/s.json", "--lock"],
+                         ["stage1b", "--sim", f"{d}/sim", "--features", f"{d}/feat", "--splits", f"{d}/s.json",
+                          "--out", f"{d}/res"],
+                         ["report-1b", "--results", f"{d}/res", "--n-boot", "100", "--n-perm", "200"]):
+                ns = args.parse_args(argv)
+                ns.fn(ns)
+            fold = json.loads(Path(f"{d}/res/r00_f0.json").read_text())
+            summary = json.loads(Path(f"{d}/res/report/summary.json").read_text())
+            results_md = Path(f"{d}/res/report/results.md").read_text()
+        self.assertEqual(fold["leakage_checks"], "passed")
+        self.assertEqual(len(fold["subjects"]), 2)
+        comps = {a["component"] for a in fold["audit"]}
+        self.assertTrue({"qc_temperature", "qc_stager_refit", "base_stager_refit", "classifier_lr"} <= comps)
+        self.assertEqual(summary["n_subjects"], 8)
+        self.assertTrue(summary["complete"])
+        self.assertTrue(0.0 <= summary["primary"]["auc"] <= 1.0)
+        self.assertIn("qc", summary["staging"])
+        self.assertIn("verdict", results_md)
+
+
 class CliTests(unittest.TestCase):
     def test_parser_has_every_step(self):
         p = build_parser()
         sub = next(a for a in p._actions if a.dest == "cmd")
-        for name in ("download", "preprocess", "simulate", "sanity", "splits", "stage1", "report",
+        for name in ("download", "preprocess", "simulate", "sanity", "splits", "stage1", "report", "stage1b", "report-1b",
                      "chirp-wav", "phone-check", "process-recording", "parity", "export", "power"):
             self.assertIn(name, sub.choices)

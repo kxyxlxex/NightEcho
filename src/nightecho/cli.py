@@ -295,9 +295,22 @@ def cmd_splits(args):
     if args.lock:
         print("locked:", lock_splits(out))
         return
-    store = SimStore(_p(args.sim), _p(args.features))
-    subj = _subjects_from_store(store)
-    sp = make_splits(subj["subject_id"].tolist(), (subj["diagnosis"] == "rbd").astype(int).tolist(), note=args.note)
+    if args.cohort:
+        c = pd.read_csv(_p(args.cohort))
+        subj = c[c["include"].astype(bool)]
+    else:
+        subj = _subjects_from_store(SimStore(_p(args.sim), _p(args.features)))
+    ids = subj["subject_id"].tolist()
+    labels = (subj["diagnosis"] == "rbd").astype(int).tolist()
+    if args.repeats:
+        from .validation.leakage import check_repeated_splits
+        from .validation.splits import make_repeated_splits
+        sp = make_repeated_splits(ids, labels, repeats=args.repeats, note=args.note)
+        check_repeated_splits(sp)
+        save_splits(sp, out)
+        print(f"saved {out}: {len(sp['subjects'])} subjects, {args.repeats} repeats of {len(sp['repeats'][0]['outer'])} folds")
+        return
+    sp = make_splits(ids, labels, note=args.note)
     check_splits(sp)
     save_splits(sp, out)
     print(f"saved {out}: {len(sp['subjects'])} subjects, {len(sp['outer'])} outer folds")
@@ -361,6 +374,31 @@ def cmd_report(args):
     s = write_report(subjects, epochs, folds, _p(args.results) / "report", synthetic=args.synthetic, n_boot=args.n_boot)
     _print({"primary": s["primary"], "mcnemar": s["mcnemar_gates_mimic_fp"],
             "delong": s["delong_full_vs_motion"], "rbd_trap": s["rbd_trap"]})
+
+
+def cmd_stage1b(args):
+    from .pipeline.stage1b import Stage1bConfig, run_stage1b
+    from .pipeline.store import SimStore
+    from .validation.leakage import check_repeated_splits
+    from .validation.splits import load_splits
+    store = SimStore(_p(args.sim), _p(args.features))
+    splits = load_splits(_p(args.splits), require_lock=not args.allow_unlocked)
+    check_repeated_splits(splits)
+    reps = None
+    if args.repeats:
+        a, b = args.repeats.split("-")
+        reps = list(range(int(a), int(b) + 1))
+    run_stage1b(store, splits, _subjects_from_store(store), Stage1bConfig(), _p(args.out), reps, args.jobs)
+    print("fold results in", _p(args.out))
+
+
+def cmd_report_1b(args):
+    from .pipeline.stage1b import load_results
+    from .validation.report_1b import write_report
+    df, folds = load_results(_p(args.results))
+    s = write_report(df, folds, _p(args.results) / "report", n_boot=args.n_boot, n_perm=args.n_perm)
+    _print({"primary": {k: s["primary"][k] for k in ("auc", "ci_low", "ci_high", "met")},
+            "comparisons": s["comparisons"], "complete": s["complete"]})
 
 
 def cmd_staging_check(args):
@@ -492,8 +530,8 @@ def cmd_demo(args):
                     donors=None, jobs=args.jobs, mode="adult", cohort=None))
     cmd_sanity(ns(sim=base / "sim", n=0, seed=0, out=base / "sanity.csv"))
     cmd_splits(ns(sim=base / "sim", features=base / "features", out=base / "splits.json", lock=False,
-                  note="synthetic demo"))
-    cmd_splits(ns(sim=None, features=None, out=base / "splits.json", lock=True, note=""))
+                  note="synthetic demo", cohort=None, repeats=0))
+    cmd_splits(ns(sim=None, features=None, out=base / "splits.json", lock=True, note="", cohort=None, repeats=0))
     cmd_stage1(ns(sim=base / "sim", features=base / "features", splits=base / "splits.json", allow_unlocked=False,
                   stager=args.stager, nn_epochs=3, fast=True, nn_extra=False, pretrained=None, folds=None,
                   jobs=args.jobs, out=base / "stage1"))
@@ -567,6 +605,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="data/metadata/splits.json")
     p.add_argument("--lock", action="store_true")
     p.add_argument("--note", default="")
+    p.add_argument("--repeats", type=int, default=0, help="stage 1b: repeats of stratified 4-fold (0: leave one out)")
+    p.add_argument("--cohort", help="take subjects from cohort.csv (include == True) instead of --sim")
     p = add("pretrain", cmd_pretrain, "4.4: pre-train the nn stager on simulated pre-training nights")
     p.add_argument("--sim", default="data/sim/pretrain")
     p.add_argument("--features", default="data/features/pretrain")
@@ -587,6 +627,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--folds", help="range like 0-25 to split a run across machines")
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--out", default="reports/stage1")
+    p = add("stage1b", cmd_stage1b, "stage 1b: rbd-trap fix, repeated stratified 4-fold (docs/analysis_plan_stage1b.md)")
+    p.add_argument("--sim", default="data/sim/cap")
+    p.add_argument("--features", default="data/features/cap")
+    p.add_argument("--splits", default="data/metadata/splits_stage1b.json")
+    p.add_argument("--allow-unlocked", action="store_true")
+    p.add_argument("--repeats", help="range like 0-4 to split a run across machines")
+    p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--out", default="reports/stage1b")
+    p = add("report-1b", cmd_report_1b, "stage 1b statistics and results table")
+    p.add_argument("--results", default="reports/stage1b")
+    p.add_argument("--n-boot", type=int, default=2000)
+    p.add_argument("--n-perm", type=int, default=10000)
     p = add("report", cmd_report, "7.4-7.8: statistics, figure, table, limits")
     p.add_argument("--results", default="reports/stage1")
     p.add_argument("--synthetic", action="store_true")

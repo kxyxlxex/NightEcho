@@ -68,3 +68,11 @@ def check_splits(splits: dict) -> None:
             raise LeakageError(f"inner folds of fold {fold['fold']} do not partition its training subjects")
     if sorted(seen_test) != sorted(subjects):
         raise LeakageError("outer folds do not hold out every subject exactly once")
+
+
+def check_repeated_splits(splits: dict) -> None:
+    """every repeat must be a full set of outer folds that passes check_splits."""
+    if not splits.get("repeats"):
+        raise LeakageError("no repeats in splits")
+    for rep in splits["repeats"]:
+        check_splits({"subjects": splits["subjects"], "outer": rep["outer"]})
