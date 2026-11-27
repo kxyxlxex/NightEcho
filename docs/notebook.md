@@ -357,3 +357,18 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
 - Drafted the pre-registration: [Stage 1b analysis plan](analysis_plan_stage1b.md).
   The CAP cohort is not blind any more, so a pass would not be confirmatory.
 
+### Stage 1b on CAP (pre-registered run)
+
+- Plan made final in its own commit (92c0662) before the run; 10 repeats x 4
+  folds, two stagers, about 20 minutes on the Codespace with 2 jobs.
+- **Primary target missed, no detectable signal:** AUC 0.56 (95% CI
+  0.32-0.79), permutation p 0.33. Age alone gives 0.69.
+- The context gate changed nothing (0.56 vs 0.56). The quiet-context features
+  helped slightly (0.56 vs 0.47, p = 0.02; kappa 0.20 to 0.24).
+- Why: in RBD subjects the REM gate accepts only 14-15% of scored REM epochs,
+  with or without movement, so movement corrupting its epoch is not the main
+  problem. REM detection from sonar breathing is the bottleneck.
+- Run note: the first attempt crashed at 17 of 40 folds (cache memory); fixed,
+  checked that a finished fold reproduces exactly, and resumed. The crash let
+  the report print an interim AUC first; recorded as an amendment.
+- Full write-up: [Stage 1b results](results/stage1b_cap_2026-11-26/README.md).

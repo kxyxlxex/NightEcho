@@ -189,4 +189,14 @@ nightecho report-1b                 # summary.json, results.md, subjects_average
 
 ## Amendments
 
-None yet.
+### 2026-11-26, during the run (no change to the analysis)
+
+The first attempt stopped after 17 of 40 folds: a worker was killed because
+the data caches kept every fold's nights in memory. The fix (commit e8afe2c)
+clears the caches at the start of each fold and changes no computation; fold
+r00_f0 rerun with it matched the saved fold exactly, and the run resumed from
+the saved folds. After the crash, the run script went on to the report step
+and printed an interim primary AUC (0.56 on 17 folds), which was seen before
+the remaining folds ran. Nothing in this plan or in code that affects results
+changed afterwards. Results:
+[`docs/results/stage1b_cap_2026-11-26`](results/stage1b_cap_2026-11-26/README.md).
