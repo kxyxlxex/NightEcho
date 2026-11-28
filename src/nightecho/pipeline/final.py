@@ -39,7 +39,7 @@ def chosen_setting(results_dir: Path | None) -> dict:
 
 
 def train_final(store: SimStore, subjects: pd.DataFrame, assets: Path, setting: dict, epochs: int = 15,
-                pretrained: dict | None = None, seed: int = 0, folds: int = 4) -> dict:
+                pretrained: dict | None = None, seed: int = 0, folds: int = 4, validated: bool = False) -> dict:
     keys = store.keys()
     subs = sorted({k[0] for k in keys})
     y_sub = np.array([int(subjects.set_index("subject_id").loc[s, "diagnosis"] == "rbd") for s in subs])
@@ -74,10 +74,11 @@ def train_final(store: SimStore, subjects: pd.DataFrame, assets: Path, setting: 
     tfl = export_stager_tflite(final, windows, assets / "stager.tflite", int8=True)
     stager_metadata(final, temp, tau, assets / "stager_meta.json")
     examples = tab[clf.used].head(8).to_dict("records")
-    export_rbd_model(clf.to_json(), assets / "rbd_model.json", examples)
+    export_rbd_model(clf.to_json(), assets / "rbd_model.json", examples, validated=validated)
     card = {"date": date.today().isoformat(), "subjects": len(subs), "rbd_subjects": int(y_sub.sum()),
             "nights": len(keys), "datasets": sorted({store.sim(*kk).dataset for kk in keys[:50]}),
             "stager_setting": setting, "temperature": temp, "tau": tau, "rbd_threshold": clf.threshold,
-            "tflite": tfl, "note": "research prototype trained on simulated sonar; not a medical device"}
+            "tflite": tfl, "validated": validated,
+            "note": "research prototype trained on simulated sonar; not a medical device"}
     (assets / "model_card.json").write_text(json.dumps(card, indent=1, default=float))
     return card

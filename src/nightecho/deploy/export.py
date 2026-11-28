@@ -114,10 +114,37 @@ def stager_metadata(stager, temperature: float, tau: float, path: Path) -> Path:
     return Path(path)
 
 
-def export_rbd_model(spec: dict, path: Path, examples: list[dict] | None = None) -> Path:
+def validation_status(results_dir: Path | None) -> dict:
+    """whether a stage 1 or 1b run met its pre-registered target, from its report/summary.json."""
+    if results_dir is None:
+        return {"validated": False, "reason": "no results folder given"}
+    # the report step writes report/summary.json; published copies keep it at the top
+    path = next((p for p in (Path(results_dir) / "report" / "summary.json", Path(results_dir) / "summary.json")
+                 if p.exists()), None)
+    if path is None:
+        return {"validated": False, "reason": f"no report in {results_dir}; run the report step first"}
+    primary = json.loads(path.read_text()).get("primary", {})
+    met = bool(primary.get("met", primary.get("pass", False)))
+    return {"validated": met, "auc": primary.get("auc"),
+            "reason": f"primary AUC {primary.get('auc', float('nan')):.2f} " + ("met" if met else "missed") + " the target"}
+
+
+def require_validated(results_dir: Path | None, unvalidated: bool) -> bool:
+    """stop unless the run met its target, or the user asked for an unvalidated model for app testing."""
+    st = validation_status(results_dir)
+    if not st["validated"] and not unvalidated:
+        raise SystemExit(f"not exporting an rbd model: {st['reason']}. The app would show referrals from it. "
+                         "Pass --unvalidated to export it anyway for app testing; the app then says the result "
+                         "means nothing yet.")
+    return st["validated"]
+
+
+def export_rbd_model(spec: dict, path: Path, examples: list[dict] | None = None, validated: bool = False) -> Path:
     """write the classifier json with a few worked examples for the kotlin parity test."""
     from ..rbd.classifier import JsonModel
     payload = dict(spec)
+    # the app shows a referral only from a model whose run met its pre-registered target
+    payload["validated"] = bool(validated)
     if examples:
         jm = JsonModel(spec)
         payload["examples"] = [{"x": [e.get(f, None) for f in spec["features"]],

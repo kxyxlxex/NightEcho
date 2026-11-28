@@ -49,6 +49,8 @@ class ModelAndModuleTest {
         val f = File("src/test/resources/rbd_model_fixture.json")
         val spec = JSONObject(f.readText())
         val model = RbdModel(f.readText())
+        // a model without the flag is treated as not validated
+        assertFalse(model.validated)
         val ex = spec.getJSONArray("examples")
         assertTrue(ex.length() > 0)
         for (i in 0 until ex.length()) {

@@ -74,7 +74,7 @@ Stage 1b (the RBD-trap fix, plan in [`analysis_plan_stage1b.md`](analysis_plan_s
 | 8.3 first proof of concept | `nightecho process-recording recording.wav` |
 | 8.4-8.5, 8.9-8.10 | the app: `SonarService`, `AudioEngine`, `Frontend`, `Chain`, screens; dropped frames and battery temperature are logged every minute |
 | 8.6 parity check | `nightecho parity` writes vectors; `cd app && gradle testDebugUnitTest` compares Kotlin with Python |
-| 8.7 export models | `nightecho export --results reports/stage1 --yamnet`; the TFLite stager comes from `nightecho.deploy.export.export_stager_tflite` (int8 weights, float activations: full-integer calibration crashes TensorFlow's converter on the LSTM; the result is checked against PyTorch). The RBD model ships as JSON because TFLite has no tree ensembles. |
+| 8.7 export models | `nightecho export --results reports/stage1 --yamnet`; the TFLite stager comes from `nightecho.deploy.export.export_stager_tflite` (int8 weights, float activations: full-integer calibration crashes TensorFlow's converter on the LSTM; the result is checked against PyTorch). The RBD model ships as JSON because TFLite has no tree ensembles. `export --results` and `final-model` refuse an RBD model whose run missed its pre-registered target; `--unvalidated` exports it for app testing, and the app then shows no screening result. |
 | 8.8 encrypted storage | SQLCipher database keyed through the Android Keystore; nothing uploads unless the user opts in |
 
 Building the app: `bash scripts/setup_android_sdk.sh` (you accept the Android

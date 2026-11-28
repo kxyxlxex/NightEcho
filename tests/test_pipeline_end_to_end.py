@@ -56,6 +56,33 @@ class ResumeGuardTests(unittest.TestCase):
         self.assertEqual(_normal(s1b), _normal(asdict(Stage1bConfig())))
 
 
+class ExportGuardTests(unittest.TestCase):
+    def test_only_a_run_that_met_its_target_ships_an_rbd_model(self):
+        from nightecho.deploy.export import export_rbd_model, require_validated, validation_status
+        res = ROOT / "docs/results"
+        for run in ("stage1_cap_2026-11-26", "stage1b_cap_2026-11-26"):
+            self.assertFalse(validation_status(res / run)["validated"])
+            with self.assertRaises(SystemExit):
+                require_validated(res / run, unvalidated=False)
+            self.assertFalse(require_validated(res / run, unvalidated=True))
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "report").mkdir()
+            (Path(d) / "report/summary.json").write_text(json.dumps({"primary": {"auc": 0.9, "met": True}}))
+            self.assertTrue(require_validated(Path(d), unvalidated=False))
+            spec = {"kind": "lr", "features": ["a"], "threshold": 0.5, "platt": {"a": 1.0, "b": 0.0},
+                    "impute": [0.0], "mean": [0.0], "scale": [1.0], "coef": [1.0], "intercept": 0.0}
+            out = export_rbd_model(spec, Path(d) / "m.json")
+            self.assertIs(json.loads(out.read_text())["validated"], False)
+
+    def test_cli_refuses_before_writing_anything(self):
+        with tempfile.TemporaryDirectory() as d:
+            args = build_parser().parse_args(["export", "--assets", d, "--results",
+                                              str(ROOT / "docs/results/stage1_cap_2026-11-26")])
+            with self.assertRaises(SystemExit):
+                args.fn(args)
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+
 class EdfReaderTests(unittest.TestCase):
     def test_numpy_reader_matches_kyles_loader(self):
         try:

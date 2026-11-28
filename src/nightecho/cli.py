@@ -444,13 +444,16 @@ def cmd_staging_check(args):
 
 
 def cmd_final_model(args):
+    from .deploy.export import require_validated
+    validated = require_validated(_p(args.results) if args.results else None, args.unvalidated)
     import torch
     from .pipeline.final import chosen_setting, train_final
     from .pipeline.store import SimStore
     store = SimStore(_p(args.sim), _p(args.features))
     pre = torch.load(_p(args.pretrained), map_location="cpu") if args.pretrained else None
     card = train_final(store, _subjects_from_store(store), _p(args.assets),
-                       chosen_setting(_p(args.results) if args.results else None), args.nn_epochs, pre)
+                       chosen_setting(_p(args.results) if args.results else None), args.nn_epochs, pre,
+                       validated=validated)
     _print(card)
 
 
@@ -489,16 +492,17 @@ def cmd_parity(args):
 
 
 def cmd_export(args):
-    from .deploy.export import export_rbd_model, export_sonar_params
+    from .deploy.export import export_rbd_model, export_sonar_params, require_validated
     assets = _p(args.assets)
+    validated = require_validated(_p(args.results), args.unvalidated) if args.results else False
     for p in export_sonar_params(assets):
         print("saved", p)
     if args.results:
         folds = [json.loads(p.read_text()) for p in sorted(_p(args.results).glob("fold*.json"))]
-        # the deployed model is refit on all subjects; for a dry run the first fold's model is used
+        # the deployed model is refit on all subjects (final-model); this ships the first fold's model
         spec = folds[0]["xgb_gated_model"]
         ex = [f["subject_features"] for f in folds[:8]]
-        print("saved", export_rbd_model(spec, assets / "rbd_model.json", ex))
+        print("saved", export_rbd_model(spec, assets / "rbd_model.json", ex, validated=validated))
     if args.yamnet:
         from .sonar.voice import fetch_yamnet
         print("saved", fetch_yamnet(assets))
@@ -658,6 +662,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pretrained")
     p.add_argument("--nn-epochs", type=int, default=15)
     p.add_argument("--assets", default="app/src/main/assets")
+    p.add_argument("--unvalidated", action="store_true",
+                   help="export even though no run met its target (app testing only; the app says so)")
     p = add("scripted", cmd_scripted, "o5 check on simulated scripted bedroom trials")
     p.add_argument("--sessions", type=int, default=6)
     p = add("chirp-wav", cmd_chirp, "8.1: looping chirp wav")
@@ -676,7 +682,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default="app/src/test/resources/parity")
     p = add("export", cmd_export, "8.7: sonar params, rbd model json, yamnet for the app")
     p.add_argument("--assets", default="app/src/main/assets")
-    p.add_argument("--results")
+    p.add_argument("--results", help="stage 1 results folder; its rbd model is exported only if the run met its target")
+    p.add_argument("--unvalidated", action="store_true",
+                   help="export the rbd model even though its run missed the target (app testing only)")
     p.add_argument("--yamnet", action="store_true")
     p = add("power", cmd_power, "10.4: hanley-mcneil ci for a planned pilot")
     p.add_argument("--auc", type=float, default=0.85)

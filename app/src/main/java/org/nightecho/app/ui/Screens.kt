@@ -164,6 +164,8 @@ fun SummaryScreen() {
         val sc = screen?.let { JSONObject(it) }
         InfoCard(when {
             sc == null -> "Dream-enactment screening needs at least 7 valid nights."
+            !sc.optBoolean("validated", false) -> "This build's screening model has not passed validation, so its " +
+                "result means nothing yet and is not shown. Do not use this app to decide about a sleep study."
             sc.getBoolean("refer") -> "Your nights show a higher-than-usual pattern of movement in dream sleep. " +
                 "This is a risk estimate, not a diagnosis. A sleep specialist can check it with a video sleep study."
             else -> "No higher-risk pattern found. Consider re-screening in 12 months."

@@ -194,7 +194,8 @@ class NightSession(private val context: Context, val mode: String, volume: Float
         val values = RbdNight.subjectFeatures(nights, intake?.age?.toDouble(), intake?.antidepressant, intake?.rbd1q)
         val x = model.vector(values)
         db.put(org.nightecho.app.data.SettingEntity("rbd_screen", jsonOf(mapOf(
-            "risk" to model.risk(x), "refer" to model.refer(x), "nights" to valid.size, "date" to date)).toString()))
+            "risk" to model.risk(x), "refer" to model.refer(x), "nights" to valid.size, "date" to date,
+            "validated" to model.validated)).toString()))
     }
 }
 

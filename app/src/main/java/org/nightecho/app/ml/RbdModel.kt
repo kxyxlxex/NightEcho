@@ -15,6 +15,8 @@ class RbdModel(json: String) {
     val kind: String = spec.getString("kind")
     val features: List<String> = spec.getJSONArray("features").let { a -> List(a.length()) { a.getString(it) } }
     val threshold: Double = spec.getDouble("threshold")
+    /** false unless the run behind this model met its pre-registered target; then results are for testing only. */
+    val validated: Boolean = spec.optBoolean("validated", false)
     private val plattA = spec.getJSONObject("platt").getDouble("a")
     private val plattB = spec.getJSONObject("platt").getDouble("b")
 
