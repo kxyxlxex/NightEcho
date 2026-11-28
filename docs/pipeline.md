@@ -48,12 +48,14 @@ not mapping unverified labels.
 | 7.1 lock splits before training | `nightecho splits` then `nightecho splits --lock` |
 | 7.3 pre-register | review and date `docs/analysis_plan.md`, commit it before the final run |
 | 4.4 pre-train the stager | `nightecho simulate --input data/processed/pretrain --out data/sim/pretrain --features data/features/pretrain --versions 1` then `nightecho pretrain` |
-| 4.1-4.8, 5.1-5.10, 7.2 nested LOSO | `nightecho stage1 --stager nn --pretrained models/stager_pretrained.pt` (`--stager gbt` for the baseline) |
+| 4.1-4.8, 5.1-5.10, 7.2 nested LOSO | primary (as run): `nightecho stage1 --stager gbt`; pre-registered secondary: `nightecho stage1 --stager nn --pretrained models/stager_pretrained.pt --out reports/stage1_nn` |
 | 7.4-7.8 statistics, figure, table, limits | `nightecho report` |
 
-The full grid is 103 x 9 x 4 = 3,708 stager fits. On a GPU notebook (Colab or
-Kaggle) split the run with `--folds 0-25`, `--folds 26-51` and so on; results
-are written per fold and runs resume.
+With the locked 24-subject cohort, the neural grid is 24 x 9 x 4 = 864 stager
+fits (about 60 CPU hours). On a GPU notebook (`notebooks/stage1_gpu.ipynb`)
+split it with `--folds 0-11` and `--folds 12-23`; results are written per fold
+and runs resume. A run refuses to resume from fold files made with other
+settings, so give each stager its own `--out`.
 
 Stage 1b (the RBD-trap fix, plan in [`analysis_plan_stage1b.md`](analysis_plan_stage1b.md)):
 
@@ -142,7 +144,8 @@ and was left for after Android works.
    like an empty bed.
 6. **CAP channels.** Kyle's header audit found clearly labelled chest belts in
    only 31 non-narcolepsy records and explicit tibialis labels in 4. The 103-subject
-   Stage 1 in the proposal is not yet supported by the data; the pipeline runs
+   Stage 1 in the proposal is not supported by the data: after the channel and
+   quality checks, the locked cohort has 24 subjects (12 RBD). The pipeline runs
    on whatever `cohort.csv` includes.
 7. **rbd10 and rbd11 are one recording.** Their EDFs on PhysioNet are
    byte-identical with different hypnograms; only rbd10 is used.

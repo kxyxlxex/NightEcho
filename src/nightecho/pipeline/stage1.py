@@ -36,7 +36,9 @@ from ..staging.calibration import apply_temperature, fit_temperature
 from ..staging.gbt import GbtStager
 from ..staging.nn import NnConfig, NnStager, param_grid
 from ..validation.leakage import FitAudit, check_disjoint, check_versions
+from ..validation.splits import splits_hash
 from ..validation.stats import auc
+from .resume import write_config
 from .store import SimStore
 
 VARIANTS = {
@@ -232,9 +234,8 @@ def run_stage1(store: SimStore, splits: dict, subjects: pd.DataFrame, cfg: Stage
                folds: list[int] | None = None, jobs: int = 1) -> list[dict]:
     out_dir = Path(out_dir)
     folds = folds if folds is not None else list(range(len(splits["outer"])))
+    write_config(out_dir, {**asdict(cfg), "splits_sha256": splits_hash(splits)}, "fold*.json")
     todo = [i for i in folds if not (out_dir / f"fold{i:03d}.json").exists()]
-    (out_dir).mkdir(parents=True, exist_ok=True)
-    (out_dir / "config.json").write_text(json.dumps(asdict(cfg), indent=1, default=str))
     if jobs > 1 and todo:
         from joblib import Parallel, delayed
         Parallel(n_jobs=jobs)(delayed(run_fold)(store, splits, i, subjects, cfg, out_dir) for i in todo)

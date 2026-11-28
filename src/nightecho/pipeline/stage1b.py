@@ -38,6 +38,7 @@ from ..staging.calibration import apply_temperature, fit_temperature
 from ..staging.gbt import GbtStager
 from ..validation.leakage import FitAudit, check_disjoint, check_versions
 from ..validation.splits import splits_hash
+from .resume import write_config
 from .store import SimStore
 
 PRIMARY = "index_qc_context_tau"
@@ -232,11 +233,10 @@ def run_fold(store: SimStore, splits: dict, repeat: int, fold_i: int, subjects: 
 def run_stage1b(store: SimStore, splits: dict, subjects: pd.DataFrame, cfg: Stage1bConfig, out_dir: Path,
                 repeats: list[int] | None = None, jobs: int = 1) -> list[Path]:
     out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+    write_config(out_dir, {**asdict(cfg), "splits_sha256": splits_hash(splits)}, "r*_f*.json")
     repeats = repeats if repeats is not None else list(range(len(splits["repeats"])))
     tasks = [(r, f) for r in repeats for f in range(len(splits["repeats"][r]["outer"]))]
     todo = [t for t in tasks if not (out_dir / f"r{t[0]:02d}_f{t[1]}.json").exists()]
-    (out_dir / "config.json").write_text(json.dumps({**asdict(cfg), "splits_sha256": splits_hash(splits)}, indent=1))
     if jobs > 1 and todo:
         from joblib import Parallel, delayed
         Parallel(n_jobs=jobs)(delayed(run_fold)(store, splits, r, f, subjects, cfg, out_dir) for r, f in todo)

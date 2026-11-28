@@ -25,6 +25,37 @@ HAS_TORCH = _importable("torch")
 HAS_TF = importlib.util.find_spec("tensorflow") is not None
 
 
+class ResumeGuardTests(unittest.TestCase):
+    def test_refuses_folds_from_other_settings(self):
+        from dataclasses import asdict
+
+        from nightecho.pipeline.resume import write_config
+        from nightecho.pipeline.stage1 import Stage1Config
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            write_config(out, {**asdict(Stage1Config(stager="gbt")), "splits_sha256": "a"}, "fold*.json")
+            (out / "fold000.json").write_text("{}")
+            # same settings resume, even with another job count or weights folder
+            write_config(out, {**asdict(Stage1Config(stager="gbt", gbt_jobs=4)), "splits_sha256": "a"}, "fold*.json")
+            with self.assertRaises(ValueError):
+                write_config(out, {**asdict(Stage1Config(stager="nn")), "splits_sha256": "a"}, "fold*.json")
+            with self.assertRaises(ValueError):
+                write_config(out, {**asdict(Stage1Config(stager="gbt")), "splits_sha256": "b"}, "fold*.json")
+
+    def test_published_configs_match_the_defaults(self):
+        from dataclasses import asdict
+
+        from nightecho.pipeline.resume import _normal
+        from nightecho.pipeline.stage1 import Stage1Config
+        from nightecho.pipeline.stage1b import Stage1bConfig
+        res = ROOT / "docs/results"
+        s1 = json.loads((res / "stage1_cap_2026-11-26/config.json").read_text())
+        s1b = json.loads((res / "stage1b_cap_2026-11-26/config.json").read_text())
+        self.assertEqual(_normal(s1), _normal(asdict(Stage1Config())))
+        s1b.pop("splits_sha256")
+        self.assertEqual(_normal(s1b), _normal(asdict(Stage1bConfig())))
+
+
 class EdfReaderTests(unittest.TestCase):
     def test_numpy_reader_matches_kyles_loader(self):
         try:
