@@ -5,5 +5,6 @@
     <string name="monitor_text">Keep the phone plugged in on the nightstand. No audio is saved.</string>
     <string name="alert_title">Out of bed</string>
     <string name="alert_text">Bed exit detected at %1$s</string>
+    <string name="alert_text_escalated">Bed exit at %1$s, and the first caregiver has not answered</string>
     <string name="alert_ack">I\'m on it</string>
 </resources>

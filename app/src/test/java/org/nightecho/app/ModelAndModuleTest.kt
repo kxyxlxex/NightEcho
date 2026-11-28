@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.nightecho.app.analysis.AlertQueue
 import org.nightecho.app.analysis.AutismModule
 import org.nightecho.app.analysis.CaregiverSettings
 import org.nightecho.app.analysis.DementiaModule
@@ -115,6 +116,23 @@ class ModelAndModuleTest {
         val sent = DementiaModule.alertFor(BedExit(9000.0, 8994.0, 0.0, 0.0, 12), emptyList(), start, s)
         assertEquals("sent", sent.status)
         assertEquals(9150.0, sent.escalateAfterS!!, 1e-9)
+    }
+
+    @Test
+    fun alertWaitsForItsDelay() {
+        val q = AlertQueue(CaregiverSettings(alertDelayS = 30.0), 22 * 3600.0)
+        q.add(BedExit(100.0, 94.0, 0.0, 0.0, 12))
+        q.add(BedExit(500.0, 494.0, 0.0, 0.0, 12))
+        // nothing is decided before the delay, even though no return has been seen yet
+        assertTrue(q.due(110.0, emptyList()).isEmpty())
+        val first = q.due(130.0, listOf(120.0))
+        assertEquals(1, first.size)
+        assertEquals("cancelled_returned", first[0].second.status)
+        assertTrue(q.due(131.0, listOf(120.0)).isEmpty())
+        assertEquals("sent", q.due(530.0, listOf(120.0)).single().second.status)
+        q.add(BedExit(900.0, 894.0, 0.0, 0.0, 12))
+        assertEquals(900.0, q.drain().single().alertS, 0.0)
+        assertTrue(q.due(1e9, emptyList()).isEmpty())
     }
 
     @Test

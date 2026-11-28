@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from nightecho.sonar.audio_sim import Reflector, breathing_range, echo_amplitude, simulate_audio
-from nightecho.sonar.chain import SonarChain, circle_center, run_chain
+from nightecho.sonar.chain import circle_center, run_chain
 from nightecho.sonar.chirp import chirp, chirp_train
 from nightecho.sonar.frontend import Frontend
 from nightecho.sonar.params import ADULT, NARROW, PEDIATRIC, bandpass_fir, export_params, taper

@@ -13,6 +13,28 @@ data class CaregiverSettings(
 
 data class Alert(val exitDetectedS: Double, val sendS: Double, val status: String, val escalateAfterS: Double?)
 
+/**
+ * holds bed exits on the phone until their alert delay has passed, so a return
+ * to bed within the delay can cancel the alert (step 6.5).
+ */
+class AlertQueue(private val settings: CaregiverSettings, private val startClockS: Double) {
+    private val pending = ArrayList<BedExit>()
+
+    fun add(exit: BedExit) {
+        pending.add(exit)
+    }
+
+    /** exits whose delay has passed by nowS, each decided with the returns seen so far. */
+    fun due(nowS: Double, returns: List<Double>): List<Pair<BedExit, Alert>> {
+        val ready = pending.filter { nowS >= it.alertS + settings.alertDelayS }
+        pending.removeAll(ready.toSet())
+        return ready.map { it to DementiaModule.alertFor(it, returns, startClockS, settings) }
+    }
+
+    /** exits still waiting, for example when monitoring stops. */
+    fun drain(): List<BedExit> = ArrayList(pending).also { pending.clear() }
+}
+
 data class OutOfBed(val leftS: Double, val alertS: Double, val returnedS: Double?, val minutesOut: Double)
 
 data class SleepSummary(val tstMin: Double, val onsetEpoch: Int?, val wasoMin: Double, val awakenings: Int,

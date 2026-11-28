@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 
-from nightecho.cap import ROOT
 from nightecho.datasets.night import PsgNight, to_three_class
 from nightecho.datasets.synthetic import synthetic_night
 from nightecho.features import breathing, disturbance

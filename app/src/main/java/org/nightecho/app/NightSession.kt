@@ -6,6 +6,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import org.json.JSONObject
 import org.nightecho.app.alerts.AlertRelayClient
+import org.nightecho.app.analysis.AlertQueue
 import org.nightecho.app.analysis.CaregiverSettings
 import org.nightecho.app.analysis.DementiaModule
 import org.nightecho.app.analysis.DisturbanceDetector
@@ -26,6 +27,7 @@ import org.nightecho.app.sonar.Frontend
 import org.nightecho.app.sonar.SonarParams
 import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Collections
 import java.util.concurrent.Executors
 
 /** live numbers for the night screen. */
@@ -51,11 +53,12 @@ class NightSession(private val context: Context, val mode: String, volume: Float
     private val vocal = ArrayList<VocalEvent>()
     private val breath = ArrayList<Double>()
     private val lockBins = ArrayList<Int>()
-    private val health = ArrayList<EventEntity>()
+    private val health: MutableList<EventEntity> = Collections.synchronizedList(ArrayList())
     private val worker = Executors.newSingleThreadExecutor()
     private val startMs = System.currentTimeMillis()
     private val startClockS = LocalTime.now().toSecondOfDay().toDouble()
     private val date = LocalDate.now().toString()
+    private val alerts = AlertQueue(settings, startClockS)
     private var maxTempC = 0.0
     var lightsOutS = 0.0
     @Volatile var live = LiveState()
@@ -77,6 +80,7 @@ class NightSession(private val context: Context, val mode: String, volume: Float
                 lockedRangeM = if (out.lockBin >= 0) out.lockBin * params.rangeBinM else Double.NaN,
                 inBed = out.state == Chain.IN_BED, source = engine.source, droppedFraction = engine.droppedFraction())
             if ((out.second + 1) % 60 == 0) logHealth(out.second + 1.0)
+            decideAlerts(out.second + 1.0)
         }
         chain.onExit = { e -> onBedExit(e) }
     }
@@ -96,12 +100,23 @@ class NightSession(private val context: Context, val mode: String, volume: Float
 
     private fun onBedExit(e: BedExit) {
         live = live.copy(exits = chain.exits.size)
-        val alert = DementiaModule.alertFor(e, chain.returns, startClockS, settings)
-        if (alert.status == "sent" && household != null && secret != null && AlertRelayClient.configured()) {
-            AlertRelayClient.sendBedExit(household, secret, "$date-${e.alertS.toLong()}", startMs + (e.alertS * 1000).toLong(),
-                DementiaModule.clock(startClockS, e.alertS))
+        alerts.add(e)
+        decideAlerts(e.alertS)
+    }
+
+    private fun decideAlerts(nowS: Double) {
+        for ((e, alert) in alerts.due(nowS, chain.returns)) {
+            health.add(EventEntity(date = date, timeS = e.alertS, kind = "alert", label = alert.status, value = alert.sendS))
+            if (alert.status == "sent" && household != null && secret != null && AlertRelayClient.configured()) {
+                AlertRelayClient.sendBedExit(household, secret, "$date-${e.alertS.toLong()}",
+                    startMs + (e.alertS * 1000).toLong(), DementiaModule.clock(startClockS, e.alertS),
+                    escalate = settings.caregivers.size > 1) { code ->
+                    // the relay's answer, so delivery problems show up in the night's log
+                    AppDatabase.get(context).nights().addEvents(listOf(EventEntity(date = date, timeS = e.alertS,
+                        kind = "alert_relay", label = code.toString(), value = alert.sendS)))
+                }
+            }
         }
-        health.add(EventEntity(date = date, timeS = e.alertS, kind = "alert", label = alert.status, value = alert.sendS))
     }
 
     private fun logHealth(t: Double) {
@@ -118,6 +133,11 @@ class NightSession(private val context: Context, val mode: String, volume: Float
         worker.shutdown()
         worker.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS)
         chain.finish()
+        // exits whose alert delay had not passed when monitoring stopped
+        alerts.drain().forEach {
+            health.add(EventEntity(date = date, timeS = it.alertS, kind = "alert", label = "not_sent_monitoring_stopped",
+                value = it.alertS + settings.alertDelayS))
+        }
         val nEp = epochs.epochs.size
         val probs = stager?.night(epochs.epochs)
         val pWake = DoubleArray(nEp) { probs?.get(it)?.get(0) ?: Double.NaN }
@@ -143,7 +163,7 @@ class NightSession(private val context: Context, val mode: String, volume: Float
             valid = night?.valid ?: false, lightsOutS = lightsOutS,
         )
         db.upsert(entity)
-        val events = ArrayList<EventEntity>(health)
+        val events = synchronized(health) { ArrayList<EventEntity>(health) }
         chain.bursts.forEach { events.add(EventEntity(date = date, timeS = it.startS, kind = "burst", label = "", value = it.peakRel)) }
         chain.exits.forEach { events.add(EventEntity(date = date, timeS = it.alertS, kind = "bed_exit", label = "", value = it.motionEndS)) }
         chain.returns.forEach { events.add(EventEntity(date = date, timeS = it, kind = "return", label = "", value = 0.0)) }

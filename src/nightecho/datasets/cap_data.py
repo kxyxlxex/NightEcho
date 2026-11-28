@@ -1,7 +1,8 @@
 """CAP sleep database: download (1.1), one-call night loading (1.2-1.3, 1.6) and cohort table (1.4).
 
-Builds on Kyle's tools: ``cap.read_stages``, ``cap.edf_header``,
-``prep.channel_map`` and ``prep.aligned_epochs``. Channel labels that
+Builds on Kyle's tools: ``cap.read_stages``, ``cap.edf_header`` and
+``prep.channel_map``. The label grid comes from ``aligned_grid`` below, which
+also handles hypnograms off the 30 s grid. Channel labels that
 Kyle left unmapped on purpose (generic DX1-DX2 / SX1-SX2 pairs) are only
 used after a person records the decision in
 ``data/metadata/channel_overrides.csv``.
@@ -19,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 from ..cap import GROUPS, ROOT, edf_header, read_stages
-from ..prep import aligned_epochs, channel_map
+from ..prep import channel_map
 from . import preprocess
 from .edf import read_channels
 from .night import STAGE_CODES, PsgNight

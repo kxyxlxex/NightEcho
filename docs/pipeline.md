@@ -20,7 +20,7 @@ numbers show the pipeline works, not that RBD can be detected.
 | step | command | notes |
 |---|---|---|
 | 1.1 download CAP | `nightecho download --groups rbd,control` | shows the total size and asks first; checks SHA-256; `--stream` preprocesses each night and deletes its EDF so the whole set fits in a Codespace |
-| 1.2-1.3 load and label | `nightecho preprocess --groups rbd` | Kyle's `channel_map` and `aligned_epochs`, R&K to AASM (S3+S4 to N3, MT to unknown) |
+| 1.2-1.3 load and label | `nightecho preprocess --groups rbd` | Kyle's `channel_map`; `cap_data.aligned_grid` for the 30 s label grid; R&K to AASM (S3+S4 to N3, MT to unknown) |
 | 1.4 subjects table | `nightecho age-sex` then `nightecho cohort` | writes `data/metadata/cap_age_sex.csv` and `data/metadata/cohort.csv` (channels, age, sex, include, reason) |
 | 1.5 quality plots | `nightecho qc` | one figure per night in `reports/qc/` |
 | 1.6 preprocess | part of `preprocess` | belt low-pass 2 Hz to 10 Hz; leg EMG high-pass 10 Hz, rectify, 2 Hz envelope, 10 Hz; rail epochs become NaN |
@@ -83,9 +83,24 @@ SDK license yourself), then `cd app && gradle assembleDebug`.
 Python: `nightecho.modules.dementia` and `nightecho.modules.autism`. App:
 `analysis/Modules.kt`. Caregiver alerts use `server/relay.py` (Firebase Cloud
 Messaging, HMAC-signed requests, escalation to a second caregiver). To enable
-them: create a Firebase project, put `google-services.json` in `app/`, deploy
-the relay (Dockerfile included), and set `nightecho.relayUrl` in
-`app/gradle.properties`.
+them:
+
+1. Create a Firebase project and put its `google-services.json` in `app/`.
+2. Deploy the relay (Dockerfile included) with a households file like
+   `server/households.example.json` (one long random secret per household).
+   Set `NIGHTECHO_STATE` to a file on a persistent disk so caregiver
+   registrations survive restarts.
+3. Set `nightecho.relayUrl` in `app/gradle.properties` and build the app.
+4. On each phone, open Caregiver alerts, choose what the phone is (the
+   sleeper's, the first or the second caregiver's), and enter the same
+   household id and secret. A caregiver's phone registers with the relay when
+   you press Save and shows whether that worked.
+
+The sleeper's phone waits for the alert delay before deciding, so a return to
+bed within it cancels the alert. It retries a failed send four more times, 2 to 16 s apart, and
+logs the relay's answer for each alert (`alert_relay` events). A second
+caregiver is alerted only if the first has not pressed "I'm on it" within the
+household's `escalation_s`.
 
 ## Phase 9: human testing analysis
 

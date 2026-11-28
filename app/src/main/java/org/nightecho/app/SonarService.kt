@@ -66,7 +66,8 @@ class SonarService : LifecycleService() {
             escalationS = prefs.getFloat("escalation_s", 120f).toDouble(),
             caregivers = if (prefs.getBoolean("second_caregiver", false)) listOf("primary", "secondary") else listOf("primary"),
         )
-        val s = NightSession(this, mode, volume, settings, prefs.getString("household", null), prefs.getString("secret", null))
+        val s = NightSession(this, mode, volume, settings, prefs.getString("household", null)?.takeIf { it.isNotBlank() },
+            prefs.getString("secret", null)?.takeIf { it.isNotBlank() })
         s.start()
         session.value = s
         return START_STICKY

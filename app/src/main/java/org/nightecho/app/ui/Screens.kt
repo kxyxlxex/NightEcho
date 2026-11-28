@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -39,6 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.nightecho.app.SonarService
+import org.nightecho.app.alerts.CaregiverRegistration
 import org.nightecho.app.analysis.AutismModule
 import org.nightecho.app.data.AppDatabase
 import org.nightecho.app.data.IntakeEntity
@@ -176,28 +179,48 @@ fun TrendsScreen() {
 fun CaregiverScreen() {
     val ctx = LocalContext.current
     val p = prefs(ctx)
+    val cp = ctx.getSharedPreferences(CaregiverRegistration.PREFS, Context.MODE_PRIVATE)
+    var role by remember { mutableStateOf(cp.getString("role", "") ?: "") }
     var household by remember { mutableStateOf(p.getString("household", "") ?: "") }
     var secret by remember { mutableStateOf(p.getString("secret", "") ?: "") }
     var quiet by remember { mutableStateOf(p.getString("quiet_hours", "") ?: "") }
     var delayS by remember { mutableStateOf(p.getFloat("alert_delay_s", 0f).toString()) }
     var second by remember { mutableStateOf(p.getBoolean("second_caregiver", false)) }
+    var status by remember { mutableStateOf("") }
     Screen("Caregiver alerts") {
         InfoCard("Bed-exit alerts are a convenience, not a medical alarm, until testing proves them reliable. " +
-            "Alerts go through your relay server with Firebase Cloud Messaging.")
-        OutlinedTextField(household, { household = it }, label = { Text("Household id") })
-        OutlinedTextField(secret, { secret = it }, label = { Text("Shared secret") })
-        OutlinedTextField(quiet, { quiet = it }, label = { Text("Quiet hours, e.g. 22:00-23:30") })
-        OutlinedTextField(delayS, { delayS = it }, label = { Text("Alert delay (s)") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        Row { Text("Alert a second caregiver if no reply"); Spacer(Modifier.padding(8.dp)); Switch(second, { second = it }) }
+            "Alerts go through your relay server with Firebase Cloud Messaging. Use the same household id and " +
+            "secret on the sleeper's phone and on each caregiver's phone.")
+        Text("This phone is", style = MaterialTheme.typography.titleSmall)
+        for ((value, label) in listOf("" to "the sleeper's phone (it sends alerts)",
+                                      "primary" to "the first caregiver's phone",
+                                      "secondary" to "the second caregiver's phone")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(role == value, { role = value })
+                Text(label)
+            }
+        }
+        OutlinedTextField(household, { household = it.trim() }, label = { Text("Household id") })
+        OutlinedTextField(secret, { secret = it.trim() }, label = { Text("Shared secret") })
+        if (role.isEmpty()) {
+            OutlinedTextField(quiet, { quiet = it }, label = { Text("Quiet hours, e.g. 22:00-23:30") })
+            OutlinedTextField(delayS, { delayS = it }, label = { Text("Alert delay (s)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Alert a second caregiver if no reply"); Spacer(Modifier.padding(8.dp)); Switch(second, { second = it })
+            }
+        }
         Button({
             p.edit().putString("household", household).putString("secret", secret).putString("quiet_hours", quiet)
-                .putFloat("alert_delay_s", delayS.toFloatOrNull() ?: 0f).putBoolean("second_caregiver", second).apply()
-            ctx.getSharedPreferences("caregiver", Context.MODE_PRIVATE).edit()
-                .putString("household", household).putString("secret", secret).apply()
+                .putFloat("alert_delay_s", delayS.toFloatOrNull()?.coerceAtLeast(0f) ?: 0f)
+                .putBoolean("second_caregiver", second).apply()
+            cp.edit().putString("household", household).putString("secret", secret).putString("role", role).apply()
+            status = if (role.isEmpty()) "Saved." else "Registering with the relay..."
+            CaregiverRegistration.registerNow(ctx) { status = it }
         }) { Text("Save") }
-        val delay = ctx.getSharedPreferences("caregiver", Context.MODE_PRIVATE).getString("last_delay_s", "")
-        if (!delay.isNullOrBlank()) Text("Last alert reached this phone after $delay s")
+        if (status.isNotBlank()) Text(status)
+        val delay = cp.getString("last_delay_s", "")
+        if (role.isNotEmpty() && !delay.isNullOrBlank()) Text("Last alert reached this phone after $delay s")
     }
 }
 

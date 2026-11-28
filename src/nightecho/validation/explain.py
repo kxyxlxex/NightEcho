@@ -8,7 +8,6 @@ than nrem events, as they should if the model has learned rbd and not plm.
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 
