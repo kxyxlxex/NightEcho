@@ -53,3 +53,34 @@ jobs:
         run: gradle testDebugUnitTest --no-daemon
       - name: build debug apk
         run: gradle assembleDebug --no-daemon
+
+  android-emulator:
+    # installs the app on an emulator and runs app/src/androidTest; once per push to save minutes
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.11.1"
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: smoke tests on an emulator (screens, setup check, a short night)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          # audio stays on so the app can open the (silent) microphone
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
+          disable-animations: true
+          working-directory: app
+          script: gradle connectedDebugAndroidTest --no-daemon
