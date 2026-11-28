@@ -2,6 +2,21 @@
 
 A research prototype for contactless sleep monitoring with phone sonar.
 
+## Status
+
+- Every codable step of the proposal is built: CAP data prep, the
+  PSG-to-sonar simulator, features, sleep staging, the RBD index, validation,
+  the Android app and the caregiver alert relay. See
+  [how to run every step](docs/pipeline.md).
+- The RBD screen has not reached its target on the CAP simulation benchmark:
+  subject-level AUC 0.14 in [Stage 1](docs/results/stage1_cap_2026-11-26/README.md)
+  and 0.56 in [Stage 1b](docs/results/stage1b_cap_2026-11-26/README.md), against
+  a pre-registered target of 0.85. REM detection from sonar breathing is the
+  bottleneck.
+- The app's signal processing and models are unit-tested against the Python
+  code, but the app has not yet been run on a phone, and no screening model
+  ships in it.
+
 ## Folders
 
 - `src/nightecho/`: shared Python tools, starting with CAP data prep
@@ -16,7 +31,7 @@ A research prototype for contactless sleep monitoring with phone sonar.
 - `app/`: Android app (Kotlin, Compose); `server/`: caregiver alert relay; `website/`: project site
 - `docs/`: data notes and lab notebook
 - `reports/`: generated figures and results, ignored by git
-- `tests/`: data prep checks
+- `tests/`: Python tests (known-answer, leakage, statistics, relay)
 
 ## Codespaces development
 

@@ -119,6 +119,15 @@ class ModelAndModuleTest {
     }
 
     @Test
+    fun quietHoursParsing() {
+        assertEquals(listOf("22:00" to "23:30", "5:00" to "06:15"), DementiaModule.parseQuietHours(" 22:00-23:30, 5:00 - 06:15 "))
+        assertEquals(emptyList<Pair<String, String>>(), DementiaModule.parseQuietHours(""))
+        assertEquals(null, DementiaModule.parseQuietHours("22-23"))
+        assertEquals(null, DementiaModule.parseQuietHours("22:00-24:00"))
+        assertEquals(null, DementiaModule.parseQuietHours("22:00"))
+    }
+
+    @Test
     fun alertWaitsForItsDelay() {
         val q = AlertQueue(CaregiverSettings(alertDelayS = 30.0), 22 * 3600.0)
         q.add(BedExit(100.0, 94.0, 0.0, 0.0, 12))

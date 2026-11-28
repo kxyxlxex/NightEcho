@@ -43,6 +43,22 @@ data class SleepSummary(val tstMin: Double, val onsetEpoch: Int?, val wasoMin: D
 /** dementia module (steps 6.1, 6.3-6.5), a port of nightecho.modules.dementia. */
 object DementiaModule {
     private fun minutes(hhmm: String) = hhmm.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
+    private val HHMM = Regex("(\\d{1,2}):(\\d{2})")
+
+    /** "22:00-23:30, 05:00-06:00" to pairs; null if any part is not a valid time range. */
+    fun parseQuietHours(text: String): List<Pair<String, String>>? {
+        val out = ArrayList<Pair<String, String>>()
+        for (part in text.split(",").map { it.trim() }.filter { it.isNotEmpty() }) {
+            val ends = part.split("-").map { it.trim() }
+            if (ends.size != 2) return null
+            for (e in ends) {
+                val m = HHMM.matchEntire(e) ?: return null
+                if (m.groupValues[1].toInt() > 23 || m.groupValues[2].toInt() > 59) return null
+            }
+            out.add(ends[0] to ends[1])
+        }
+        return out
+    }
 
     fun inQuietHours(clockS: Double, quiet: List<Pair<String, String>>): Boolean {
         val m = ((clockS % 86400) / 60).toInt()

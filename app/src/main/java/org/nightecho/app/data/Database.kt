@@ -144,7 +144,8 @@ object DbKey {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, key)
         val wrapped = Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(c.doFinal(pass), Base64.NO_WRAP)
-        prefs.edit().putString("wrapped", wrapped).apply()
+        // written synchronously: losing it after the database is created would lock the data away for good
+        check(prefs.edit().putString("wrapped", wrapped).commit()) { "could not save the database key" }
         return pass
     }
 }

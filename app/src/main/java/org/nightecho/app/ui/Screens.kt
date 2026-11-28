@@ -1,6 +1,9 @@
 package org.nightecho.app.ui
 
+import android.Manifest
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,10 +46,12 @@ import org.json.JSONObject
 import org.nightecho.app.SonarService
 import org.nightecho.app.alerts.CaregiverRegistration
 import org.nightecho.app.analysis.AutismModule
+import org.nightecho.app.analysis.DementiaModule
 import org.nightecho.app.data.AppDatabase
 import org.nightecho.app.data.IntakeEntity
 import org.nightecho.app.data.NightEntity
 import org.nightecho.app.ml.Stager
+import org.nightecho.app.sonar.AudioEngine
 
 private fun prefs(c: Context) = c.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
@@ -88,7 +93,15 @@ fun SetupScreen(go: (String) -> Unit) {
     var result by remember { mutableStateOf<SetupResult?>(null) }
     var busy by remember { mutableStateOf(false) }
     val mode = p.getString("mode", "adult")!!
+    var micOk by remember { mutableStateOf(AudioEngine.micAllowed(ctx)) }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { micOk = it }
     Screen("Setup check") {
+        if (!micOk) {
+            InfoCard("NightEcho needs the microphone to hear its sonar echoes. Sound is processed on the phone " +
+                "and never saved. If the request does not appear, allow the microphone in the phone's app settings.")
+            Button({ askMic.launch(Manifest.permission.RECORD_AUDIO) }) { Text("Allow the microphone") }
+            return@Screen
+        }
         Text("Place the phone 0.3-1 m from your chest, speaker facing you. Lie still for 8 seconds.")
         Text("Volume ${"%.2f".format(volume)} (keep it low; pets hear above 22 kHz)")
         Slider(volume, { volume = it; p.edit().putFloat("volume", it).apply() }, valueRange = 0.02f..0.6f)
@@ -111,9 +124,15 @@ fun NightScreen(go: (String) -> Unit) {
     LaunchedEffect(Unit) { while (true) { delay(1000); tick++ } }
     Screen("Night in progress") {
         val s = session
-        if (s == null) { Text("Not running."); return@Screen }
+        val error by SonarService.startError.collectAsState()
+        if (s == null) {
+            Text(error ?: "Not running.")
+            return@Screen
+        }
         val live = s.live
         tick.let { }
+        if (s.audioFailed) InfoCard("The microphone stopped, perhaps because another app is using it. " +
+            "Stop the night and start it again.")
         InfoCard("Time: ${live.seconds / 60} min\nIn bed: ${live.inBed}\nLocked range: ${"%.2f".format(live.lockedRangeM)} m\n" +
             "REM probability (provisional): ${"%.2f".format(live.remProb)}\nBed exits: ${live.exits}\n" +
             "Audio source: ${live.source}\nDropped frames: ${"%.3f".format(live.droppedFraction * 100)}%")
@@ -211,6 +230,10 @@ fun CaregiverScreen() {
             }
         }
         Button({
+            if (DementiaModule.parseQuietHours(quiet) == null) {
+                status = "Quiet hours must look like 22:00-23:30 (several ranges separated by commas)."
+                return@Button
+            }
             p.edit().putString("household", household).putString("secret", secret).putString("quiet_hours", quiet)
                 .putFloat("alert_delay_s", delayS.toFloatOrNull()?.coerceAtLeast(0f) ?: 0f)
                 .putBoolean("second_caregiver", second).apply()

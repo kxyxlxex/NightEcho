@@ -85,7 +85,10 @@ class NightSession(private val context: Context, val mode: String, volume: Float
         chain.onExit = { e -> onBedExit(e) }
     }
 
+    /** throws IllegalStateException if the microphone cannot be opened. */
     fun start() = engine.start()
+
+    val audioFailed: Boolean get() = engine.failed
 
     private fun onAudio(pcm: FloatArray) {
         val x = DoubleArray(pcm.size) { pcm[it].toDouble() }

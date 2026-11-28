@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>NightEcho</title>
-  <meta name="description" content="NightEcho turns the phone on a nightstand into a contactless sonar sleep monitor that screens for REM sleep behavior disorder.">
+  <meta name="description" content="NightEcho turns the phone on a nightstand into a contactless sonar sleep monitor that aims to screen for REM sleep behavior disorder.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -66,8 +66,22 @@
         <img src="figures/pipeline.png" alt="NightEcho pipeline from public sleep-lab data and phone recordings to on-device alerts">
         <figcaption>Figure 1. Pipeline from public sleep-lab data and phone recordings to on-device alerts.</figcaption>
       </figure>
-      <p class="todo">Stage 1 results figure goes here after the pre-registered run
-        (copy <code>reports/stage1/report/results_figure.png</code> to <code>website/figures/results.png</code>).</p>
+      <figure>
+        <img src="figures/results.png" alt="Stage 1 results: subject-level ROC curves below the diagonal, calibration, and referral rates in non-RBD groups">
+        <figcaption>Figure 2. Stage 1 on the CAP simulation benchmark (24 subjects, 12 with RBD): the pre-registered
+          target was missed. Left, ROC curves; middle, calibration; right, how often subjects without RBD were referred.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Results so far</h2>
+      <p>Both pre-registered runs on simulated sonar built from CAP sleep studies missed the target of a
+        subject-level AUC above 0.85: Stage 1 reached 0.14 (95% CI 0.01-0.31) and Stage 1b, which fixed the REM
+        threshold and gave the stager the surrounding quiet minutes, reached 0.56 (95% CI 0.32-0.79). Both are
+        consistent with no signal.</p>
+      <p>The bottleneck is finding REM sleep from breathing alone. The stager accepts only about one in seven
+        REM epochs in people with RBD, with or without movement, so the dream-enactment events are not counted.
+        Better REM detection, checked on a larger staged dataset (MESA), comes before any further RBD test.</p>
     </section>
 
     <section>
@@ -79,7 +93,8 @@
     <section>
       <h2>Validation</h2>
       <ol class="stages">
-        <li><strong>Simulation benchmark</strong>: subject-level AUC &gt; 0.85 on held-out CAP subjects.</li>
+        <li><strong>Simulation benchmark</strong>: subject-level AUC &gt; 0.85 on held-out CAP subjects (not met
+          so far; see above).</li>
         <li><strong>Volunteer home nights</strong>: breathing-rate error &lt; 1 breath/min against a respiration belt.</li>
         <li><strong>Scripted bedroom trials</strong>: bed-exit recall &gt; 95%, alert in &lt; 10 s.</li>
         <li><strong>Clinical pilot</strong> (planned with a sleep-lab partner).</li>

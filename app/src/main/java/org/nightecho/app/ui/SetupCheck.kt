@@ -25,7 +25,12 @@ suspend fun runSetupCheck(context: Context, mode: String, volume: Float, seconds
     val engine = AudioEngine(context, p, volume) { pcm ->
         synchronized(frames) { frames.addAll(fe.process(DoubleArray(pcm.size) { pcm[it].toDouble() })) }
     }
-    engine.start()
+    try {
+        engine.start()
+    } catch (e: IllegalStateException) {
+        engine.stop()
+        return SetupResult(false, 0.0, null, null, "Could not open the microphone: ${e.message}. Allow it and close other recording apps.")
+    }
     delay(seconds * 1000L)
     engine.stop()
     return withContext(Dispatchers.Default) {
@@ -60,7 +65,7 @@ suspend fun runSetupCheck(context: Context, mode: String, volume: Float, seconds
 suspend fun playLevel(context: Context, levelDb: Double, seconds: Int = 10) {
     val p = SonarParams.fromAssets(context, "pediatric")
     val volume = Math.pow(10.0, levelDb / 20.0).toFloat()
-    val engine = AudioEngine(context, p, volume) { }
+    val engine = AudioEngine(context, p, volume, record = false) { }
     engine.start()
     delay(seconds * 1000L)
     engine.stop()

@@ -80,7 +80,10 @@ Steps 2 and 3 are now drafted as Stage 1b (context gate, fixed tau,
 quiet-context stager features, staging-free fallback, repeated 4-fold):
 [`docs/analysis_plan_stage1b.md`](../../analysis_plan_stage1b.md). Result: AUC
 0.56 (95% CI 0.32-0.79), no detectable signal; see
-[Stage 1b results](../stage1b_cap_2026-11-26/README.md).
+[Stage 1b results](../stage1b_cap_2026-11-26/README.md). Its staging counts
+also show that reason 2 above is not the main mechanism: in RBD subjects the
+REM gate misses REM epochs without movement as often as those with movement,
+so weak REM detection itself (reason 1) is what removes the events.
 
 ## Exploratory follow-up: pre-training (not pre-registered)
 
