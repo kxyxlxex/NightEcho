@@ -7,6 +7,7 @@ import android.os.BatteryManager
 import org.json.JSONObject
 import org.nightecho.app.alerts.AlertRelayClient
 import org.nightecho.app.analysis.AlertQueue
+import org.nightecho.app.analysis.Breathing
 import org.nightecho.app.analysis.CaregiverSettings
 import org.nightecho.app.analysis.DementiaModule
 import org.nightecho.app.analysis.DisturbanceDetector
@@ -15,6 +16,7 @@ import org.nightecho.app.analysis.RbdNight
 import org.nightecho.app.data.AppDatabase
 import org.nightecho.app.data.EventEntity
 import org.nightecho.app.data.NightEntity
+import org.nightecho.app.data.StudyExport
 import org.nightecho.app.ml.EpochBuffer
 import org.nightecho.app.ml.RbdModel
 import org.nightecho.app.ml.Stager
@@ -171,6 +173,10 @@ class NightSession(private val context: Context, val mode: String, volume: Float
         chain.exits.forEach { events.add(EventEntity(date = date, timeS = it.alertS, kind = "bed_exit", label = "", value = it.motionEndS)) }
         chain.returns.forEach { events.add(EventEntity(date = date, timeS = it, kind = "return", label = "", value = 0.0)) }
         vocal.forEach { events.add(EventEntity(date = date, timeS = it.timeS, kind = "vocal", label = it.label, value = it.score.toDouble())) }
+        // breathing rate per 30 s epoch for the stage 2 belt comparison; epochs with too little signal are left out
+        Breathing.epochRates(breath.toDoubleArray()).forEachIndexed { e, bpm ->
+            if (bpm.isFinite()) events.add(EventEntity(date = date, timeS = e * 30.0, kind = StudyExport.EPOCH_KIND, label = "", value = bpm))
+        }
         db.addEvents(events)
         updateScreening()
         return entity

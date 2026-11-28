@@ -50,6 +50,7 @@ import org.nightecho.app.analysis.DementiaModule
 import org.nightecho.app.data.AppDatabase
 import org.nightecho.app.data.IntakeEntity
 import org.nightecho.app.data.NightEntity
+import org.nightecho.app.data.StudyExport
 import org.nightecho.app.ml.Stager
 import org.nightecho.app.sonar.AudioEngine
 
@@ -144,6 +145,8 @@ fun NightScreen(go: (String) -> Unit) {
 @Composable
 fun SummaryScreen() {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var exportError by remember { mutableStateOf("") }
     var night by remember { mutableStateOf<NightEntity?>(null) }
     var screen by remember { mutableStateOf<String?>(null) }
     val last by SonarService.lastNight.collectAsState()
@@ -161,6 +164,15 @@ fun SummaryScreen() {
             "Bed exits: ${n.bedExits} (${"%.0f".format(n.minutesOut)} min out of bed)\n" +
             "Valid night for screening: ${n.valid}\nDropped frames: ${"%.3f".format(n.droppedFrameFraction * 100)}%, " +
             "max battery ${"%.1f".format(n.maxBatteryTempC)} C")
+        OutlinedButton({
+            scope.launch {
+                exportError = runCatching { ctx.startActivity(StudyExport.shareIntent(ctx, n)) }
+                    .exceptionOrNull()?.let { "Export failed: ${it.message}" } ?: ""
+            }
+        }, Modifier.fillMaxWidth()) { Text("Export this night for the study (CSV)") }
+        Text("Shares event times and the breathing rate per 30 s for this night, only where you send it. No audio.",
+            style = MaterialTheme.typography.bodySmall)
+        if (exportError.isNotBlank()) Text(exportError)
         val sc = screen?.let { JSONObject(it) }
         InfoCard(when {
             sc == null -> "Dream-enactment screening needs at least 7 valid nights."
@@ -321,6 +333,7 @@ fun PrivacyScreen() {
             "in an encrypted database on this phone. Health data is never used for advertising.")
         Row { Text("Share de-identified nightly features with the research team"); Spacer(Modifier.padding(8.dp))
             Switch(upload, { upload = it; p.edit().putBoolean("upload_opt_in", it).apply() }) }
-        Text(if (upload) "Sharing is on. You can turn it off at any time." else "Nothing leaves this phone.")
+        Text(if (upload) "Your choice is saved. Nothing is sent automatically: a night leaves this phone only when " +
+            "you export it from the morning summary." else "Nothing leaves this phone unless you export a night yourself.")
     }
 }

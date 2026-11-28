@@ -7,7 +7,9 @@ Inputs are plain csv files so any recorder can produce them:
 * ``phone_epochs.csv`` from the app or ``nightecho process-recording``:
   epoch start time and breathing rate,
 * ``video_events.csv`` from video annotation: kind (exit, enactment), time_s,
-* ``app_events.csv`` exported by the app: kind (bed_exit, event), time_s.
+* ``app_events.csv`` exported by the app (morning summary, export): kind
+  (bed_exit; burst or event for a detected movement; other kinds are
+  ignored), time_s.
 """
 
 from __future__ import annotations
@@ -122,7 +124,7 @@ def stage3_analysis(video: pd.DataFrame, app: pd.DataFrame, quiet_hours: float,
                        "false_alarms_per_quiet_hour": extra / quiet_hours if quiet_hours > 0 else float("nan")}
     out["bed_exit"]["pass"] = bool(out["bed_exit"]["recall"] > 0.95 and out["bed_exit"]["median_delay_s"] < 10)
     en_true = video.loc[video["kind"] == "enactment", "time_s"].to_numpy(float)
-    en_det = app.loc[app["kind"] == "event", "time_s"].to_numpy(float)
+    en_det = app.loc[app["kind"].isin(["event", "burst"]), "time_s"].to_numpy(float)
     pairs, extra = match_events(en_true, en_det, event_window_s, event_window_s)
     if quiet_windows is not None:
         matched = {d for _, d in pairs if np.isfinite(d)}

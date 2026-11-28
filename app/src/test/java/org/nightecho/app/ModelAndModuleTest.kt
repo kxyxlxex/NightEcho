@@ -7,10 +7,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.nightecho.app.analysis.AlertQueue
 import org.nightecho.app.analysis.AutismModule
+import org.nightecho.app.analysis.Breathing
 import org.nightecho.app.analysis.CaregiverSettings
 import org.nightecho.app.analysis.DementiaModule
 import org.nightecho.app.analysis.DisturbanceDetector
 import org.nightecho.app.analysis.RbdNight
+import org.nightecho.app.data.EventEntity
+import org.nightecho.app.data.StudyExport
 import org.nightecho.app.ml.RbdModel
 import org.nightecho.app.ml.StagerInput
 import org.nightecho.app.sonar.BedExit
@@ -118,6 +121,36 @@ class ModelAndModuleTest {
         val sent = DementiaModule.alertFor(BedExit(9000.0, 8994.0, 0.0, 0.0, 12), emptyList(), start, s)
         assertEquals("sent", sent.status)
         assertEquals(9150.0, sent.escalateAfterS!!, 1e-9)
+    }
+
+    @Test
+    fun breathingRateMatchesPython() {
+        // expected values from nightecho.features.breathing.rate_bpm on the same signals
+        val t = DoubleArray(300) { it / 10.0 }
+        val x = DoubleArray(300) { sin(2 * PI * 0.27 * t[it]) + 0.3 * sin(2 * PI * 0.6 * t[it] + 1.0) + 0.05 * t[it] }
+        assertEquals(16.1987078127271, Breathing.rateBpm(x), 1e-6)
+        val gaps = x.copyOf().also { for (i in 10 until 40) it[i] = Double.NaN }
+        assertEquals(16.190311235889624, Breathing.rateBpm(gaps), 1e-6)
+        val mostlyMissing = x.copyOf().also { for (i in 0 until 70) it[i] = Double.NaN }
+        assertTrue(Breathing.rateBpm(mostlyMissing).isNaN())
+        assertEquals(15.0004534019861, Breathing.rateBpm(DoubleArray(300) { sin(2 * PI * 0.25 * t[it]) }), 1e-6)
+        assertEquals(2, Breathing.epochRates(x + x + DoubleArray(10)).size)
+    }
+
+    @Test
+    fun studyExportCsv() {
+        val ev = listOf(
+            EventEntity(date = "d", timeS = 65.0, kind = "bed_exit", label = "", value = 60.0),
+            EventEntity(date = "d", timeS = 12.5, kind = "burst", label = "", value = 3.0),
+            EventEntity(date = "d", timeS = 30.0, kind = StudyExport.EPOCH_KIND, label = "", value = 14.25),
+            EventEntity(date = "d", timeS = 0.0, kind = StudyExport.EPOCH_KIND, label = "", value = 15.0),
+            EventEntity(date = "d", timeS = 70.0, kind = "vocal", label = "Speech, shout", value = 0.5),
+        )
+        val events = StudyExport.eventsCsv(22 * 3600.0 + 5, ev).trim().lines()
+        assertEquals(listOf("kind,time_s,label,value", "session_start,0.0,22:00:05,79205.0000",
+            "burst,12.5000,,3.0000", "bed_exit,65.0000,,60.0000", "vocal,70.0000,\"Speech, shout\",0.5000"), events)
+        assertEquals(listOf("epoch_start_s,phone_bpm", "0.0000,15.0000", "30.0000,14.2500"),
+            StudyExport.epochsCsv(ev).trim().lines())
     }
 
     @Test

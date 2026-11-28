@@ -14,8 +14,10 @@ A research prototype for contactless sleep monitoring with phone sonar.
   a pre-registered target of 0.85. REM detection from sonar breathing is the
   bottleneck.
 - The app's signal processing and models are unit-tested against the Python
-  code, but the app has not yet been run on a phone, and no screening model
-  ships in it.
+  code, and CI runs the app on an Android emulator (every screen, the setup
+  check, a short night into the encrypted database, the study export). It
+  has not yet been run on a real phone, which is the only way to check the
+  sonar itself, and no screening model ships in it.
 
 ## Folders
 

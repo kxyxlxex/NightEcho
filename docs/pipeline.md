@@ -10,6 +10,8 @@ Data and outputs stay under `data/` and `reports/`, which git ignores.
 poetry run pytest -q                 # python tests, including known-answer and leakage tests
 poetry run nightecho demo            # synthetic cohort -> simulator -> features -> splits -> stage 1 -> report
 poetry run nightecho scripted        # objective O5 on simulated bedroom trials
+cd app && gradle testDebugUnitTest   # kotlin ports against python (parity vectors)
+cd app && gradle connectedDebugAndroidTest   # the app on a connected phone or emulator (ci runs it on an emulator)
 ```
 
 The demo uses synthetic sleep studies generated from textbook patterns. Its
@@ -75,7 +77,7 @@ Stage 1b (the RBD-trap fix, plan in [`analysis_plan_stage1b.md`](analysis_plan_s
 | 8.4-8.5, 8.9-8.10 | the app: `SonarService`, `AudioEngine`, `Frontend`, `Chain`, screens; dropped frames and battery temperature are logged every minute |
 | 8.6 parity check | `nightecho parity` writes vectors; `cd app && gradle testDebugUnitTest` compares Kotlin with Python |
 | 8.7 export models | `nightecho export --results reports/stage1 --yamnet`; the TFLite stager comes from `nightecho.deploy.export.export_stager_tflite` (int8 weights, float activations: full-integer calibration crashes TensorFlow's converter on the LSTM; the result is checked against PyTorch). The RBD model ships as JSON because TFLite has no tree ensembles. `export --results` and `final-model` refuse an RBD model whose run missed its pre-registered target; `--unvalidated` exports it for app testing, and the app then shows no screening result. |
-| 8.8 encrypted storage | SQLCipher database keyed through the Android Keystore; nothing uploads unless the user opts in |
+| 8.8 encrypted storage | SQLCipher database keyed through the Android Keystore; nothing leaves the phone unless the user exports a night (morning summary, "Export this night for the study") |
 
 Building the app: `bash scripts/setup_android_sdk.sh` (you accept the Android
 SDK license yourself), then `cd app && gradle assembleDebug`.
@@ -105,6 +107,12 @@ caregiver is alerted only if the first has not pressed "I'm on it" within the
 household's `escalation_s`.
 
 ## Phase 9: human testing analysis
+
+The phone files come from the app: on the morning summary, "Export this night
+for the study" shares `nightecho_<date>_phone_epochs.csv` (breathing rate per
+30 s) and `nightecho_<date>_app_events.csv` (bed exits, movement bursts and
+other events, in seconds from the start of monitoring; the first row gives the
+wall-clock start). No audio is exported.
 
 | step | command |
 |---|---|

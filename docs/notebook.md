@@ -372,3 +372,45 @@ recordings were downloaded and no Stage 1 result on real data exists yet.
   checked that a finished fold reproduces exactly, and resumed. The crash let
   the report print an interim AUC first; recorded as an amendment.
 - Full write-up: [Stage 1b results](results/stage1b_cap_2026-11-26/README.md).
+
+## 2026-11-28
+
+### Review pass: bugs found and fixed (no change to any result)
+
+- **Caregiver alerts could never arrive.** The caregiver's phone saved its
+  Firebase token but never sent it to the relay. Each phone now says what it
+  is (the sleeper's, the first or the second caregiver's) and a caregiver's
+  phone registers when its settings are saved.
+- **The alert delay was ignored on the phone:** the alert was decided at
+  detection time, before any return to bed could be seen. Exits now wait in
+  a queue for the delay (`AlertQueue`, unit-tested).
+- **Relay:** a failed send was remembered as delivered, so the phone's retry
+  was dropped; one household could acknowledge another's alert; bad requests
+  got no reply. All fixed and tested. Registrations can be kept across
+  restarts (`NIGHTECHO_STATE`).
+- **Microphone:** with the permission denied, the setup check and night start
+  crashed the app; if another app took the microphone, the audio thread spun.
+  The app now asks, explains and falls back across audio sources.
+- **Quiet hours:** a typo such as "22-23" made every alert decision fail. The
+  input is validated.
+- **Resuming runs:** a stage 1 run reused any fold files in its output folder,
+  so the neural secondary run into the default folder would have reused the
+  gradient-boosted folds. Runs now refuse folds made with other settings.
+- **Exporting to the phone:** `export --results` and `final-model` would ship
+  an RBD model from a run that missed its target. They now refuse unless
+  `--unvalidated` is given, and the app shows no screening result from an
+  unvalidated model.
+- **No way to get a night off the phone for stages 2 and 3.** The analyses
+  expected `phone_epochs.csv` and `app_events.csv` "exported by the app", but
+  the app had no export, and stored no per-epoch breathing rate. It now
+  stores one (a Kotlin port of `rate_bpm`, checked against Python values) and
+  the morning summary can share both files. The stage 3 analysis reads the
+  app's movement bursts, and both analyses are now tested on files in that
+  format.
+- The privacy screen's sharing switch said "Sharing is on", but nothing is
+  ever sent automatically; the text now says so.
+- The GPU notebook and run guide still described the proposal's 103-subject
+  grid; corrected to the locked 24-subject cohort (864 fits).
+- New CI job: the app runs on an Android emulator (screens, setup check, a
+  short night through the encrypted database). This checks for crashes, not
+  sonar accuracy; a real phone is still needed for that.

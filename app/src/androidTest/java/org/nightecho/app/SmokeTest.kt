@@ -24,6 +24,12 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.nightecho.app.data.AppDatabase
+import org.nightecho.app.data.StudyExport
+import org.nightecho.app.ml.VocalEvent
+import org.nightecho.app.ml.VoiceBand
+import java.io.File
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
  * runs the real app on a device or emulator: every screen opens, the setup
@@ -101,13 +107,24 @@ class SmokeTest {
     }
 
     @Test
+    fun yamnetRunsOnTheDevice() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        assertTrue("yamnet is downloaded into the assets at build time", VoiceBand.available(ctx))
+        // a loud tone passes the silence gate, so the tflite interpreter really runs
+        val pcm = FloatArray(48_000 * 2) { (0.3 * sin(2 * PI * 440.0 * it / 48_000.0)).toFloat() }
+        val events = ArrayList<VocalEvent>()
+        VoiceBand(ctx).process(pcm, events)
+        assertTrue(events.all { it.score in 0f..1f })
+    }
+
+    @Test
     fun shortNightIsAnalysedAndStored() {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         SonarService.start(ctx, "adult", 0.2f)
         waitFor(20_000, "the night to start") { SonarService.session.value != null || SonarService.startError.value != null }
         assertNull("start failed: ${SonarService.startError.value}", SonarService.startError.value)
         val s = SonarService.session.value!!
-        waitFor(60_000, "10 s of sonar output") { s.live.seconds >= 10 }
+        waitFor(120_000, "35 s of sonar output") { s.live.seconds >= 35 }
         assertFalse("the microphone stopped", s.audioFailed)
         assertEquals("adult", s.mode)
         SonarService.lastNight.value = null
@@ -118,5 +135,9 @@ class SmokeTest {
         val stored = runBlocking { AppDatabase.get(ctx).nights().recent(1) }
         assertEquals(night!!.date, stored.first().date)
         assertTrue(stored.first().droppedFrameFraction in 0.0..1.0)
+        // the study export writes both csv files
+        runBlocking { StudyExport.shareIntent(ctx, night) }
+        val names = File(ctx.cacheDir, "exports").listFiles()!!.map { it.name }
+        assertTrue(names.toString(), names.any { it.endsWith("_app_events.csv") } && names.any { it.endsWith("_phone_epochs.csv") })
     }
 }
