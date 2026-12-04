@@ -1,0 +1,10 @@
+{
+ "context_epochs": 10,
+ "min_quiet": 3,
+ "rem_share": 0.2,
+ "tau": 0.5,
+ "qc_half_width": 10,
+ "seed": 0,
+ "gbt_jobs": 1,
+ "splits_sha256": "d95808aa0530087d562e5f3f0ab6a17b7e3006b2efa2751d5f199eb1a3f4bec8"
+}

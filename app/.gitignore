@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+google-services.json
+src/main/assets/yamnet.tflite
+src/main/assets/yamnet_class_map.csv
+*.apk
+*.aab

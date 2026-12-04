@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>NightEcho</title>
+  <meta name="description" content="NightEcho turns the phone on a nightstand into a contactless sonar sleep monitor that aims to screen for REM sleep behavior disorder.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Conrad Challenge 2026-27 · Health and Nutrition</p>
+      <h1>NightEcho</h1>
+      <p class="lede">The phone on your nightstand, listening for the earliest warning sign of Parkinson's disease, without anything to wear.</p>
+      <p class="note">Research prototype. NightEcho estimates risk and describes sleep; it does not diagnose.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>Mission</h2>
+      <p>REM sleep behavior disorder (RBD), acting out dreams by shouting, punching or kicking, is the strongest
+        early sign of Parkinson's disease and Lewy body dementia. In a 1,280-patient study, 73.5% of people
+        with isolated RBD developed one of these diseases within 12 years. Most people with RBD are never
+        diagnosed, because diagnosis needs an overnight video sleep study.</p>
+      <p>NightEcho uses the phone's own speaker and microphone as sonar to find who should get that study, to
+        alert dementia caregivers when a loved one leaves bed at night, and to track children's sleep without
+        a wearable many autistic children refuse.</p>
+    </section>
+
+    <section class="grid">
+      <article>
+        <h3>How it senses</h3>
+        <p>The phone sweeps an 18-22 kHz chirp every 10 ms. Echoes sort into 4.3 cm range bins, and tiny phase
+          shifts in the sleeper's bin reveal each breath (5 mm of chest motion moves the echo phase by 3.7 rad).</p>
+      </article>
+      <article>
+        <h3>How it screens</h3>
+        <p>A sleep stager finds REM-like sleep. Three gates remove look-alikes: a REM gate, a breathing-pause
+          check for apnea arousals, and a range gate that ignores a bed partner or pet.</p>
+      </article>
+      <article>
+        <h3>How it learns</h3>
+        <p>A simulator turns public sleep-lab recordings with confirmed diagnoses into sonar-like nights, so the
+          model learns RBD before any patient sleeps beside a phone.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>Three modules, one sensing engine</h2>
+      <ul class="modules">
+        <li><strong>RBD screening.</strong> Multi-night index of dream-enactment movements in REM-like sleep, with
+          a referral for a video sleep study when risk is higher.</li>
+        <li><strong>Dementia caregiver alerts.</strong> Bed exits alert a caregiver's phone in under 10 seconds, with
+          quiet hours and a second caregiver if the first does not answer.</li>
+        <li><strong>Autism sleep tracking.</strong> Pediatric mode (20-22 kHz, lower volume, audibility check), sleep
+          onset, night wakings and a weekly report parents can share.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Figures</h2>
+      <figure>
+        <img src="figures/pipeline.png" alt="NightEcho pipeline from public sleep-lab data and phone recordings to on-device alerts">
+        <figcaption>Figure 1. Pipeline from public sleep-lab data and phone recordings to on-device alerts.</figcaption>
+      </figure>
+      <figure>
+        <img src="figures/results.png" alt="Stage 1 results: subject-level ROC curves below the diagonal, calibration, and referral rates in non-RBD groups">
+        <figcaption>Figure 2. Stage 1 on the CAP simulation benchmark (24 subjects, 12 with RBD): the pre-registered
+          target was missed. Left, ROC curves; middle, calibration; right, how often subjects without RBD were referred.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Results so far</h2>
+      <p>Both pre-registered runs on simulated sonar built from CAP sleep studies missed the target of a
+        subject-level AUC above 0.85: Stage 1 reached 0.14 (95% CI 0.01-0.31) and Stage 1b, which fixed the REM
+        threshold and gave the stager the surrounding quiet minutes, reached 0.56 (95% CI 0.32-0.79). Both are
+        consistent with no signal.</p>
+      <p>The bottleneck is finding REM sleep from breathing alone. The stager accepts only about one in seven
+        REM epochs in people with RBD, with or without movement, so the dream-enactment events are not counted.
+        Better REM detection, checked on a larger staged dataset (MESA), comes before any further RBD test.</p>
+    </section>
+
+    <section>
+      <h2>Privacy by design</h2>
+      <p>Raw audio never leaves the phone's memory and is never saved. Only event labels, timestamps and nightly
+        features are kept, encrypted on the phone. Uploads are opt-in, and health data is never used for ads.</p>
+    </section>
+
+    <section>
+      <h2>Validation</h2>
+      <ol class="stages">
+        <li><strong>Simulation benchmark</strong>: subject-level AUC &gt; 0.85 on held-out CAP subjects (not met
+          so far; see above).</li>
+        <li><strong>Volunteer home nights</strong>: breathing-rate error &lt; 1 breath/min against a respiration belt.</li>
+        <li><strong>Scripted bedroom trials</strong>: bed-exit recall &gt; 95%, alert in &lt; 10 s.</li>
+        <li><strong>Clinical pilot</strong> (planned with a sleep-lab partner).</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Team</h2>
+      <p class="todo">Add your team story here: who you are, your roles, and why you chose this problem.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Data: CAP Sleep Database (Terzano et al., 2001), PhysioNet 2018 Challenge, MESA (NSRR). Sound labels: YAMNet.</p>
+  </footer>
+</body>
+</html>

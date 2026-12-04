@@ -1,0 +1,642 @@
+{
+ "n_subjects": 24,
+ "n_rbd": 12,
+ "n_repeats": 10,
+ "complete": true,
+ "leakage_checks": "passed",
+ "aucs": {
+  "index_qc_context_tau": {
+   "auc": 0.5555555555555556,
+   "ci_low": 0.32222222222222224,
+   "ci_high": 0.7851984126984126,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.5555555555555557,
+    "se": 0.1223054124597405,
+    "ci_low": 0.31584135202014796,
+    "ci_high": 0.7952697590909634
+   },
+   "per_repeat_mean": 0.5489583333333334,
+   "per_repeat_min": 0.5069444444444445,
+   "per_repeat_max": 0.5972222222222221
+  },
+  "index_qc_context_share": {
+   "auc": 0.5069444444444444,
+   "ci_low": 0.2785714285714286,
+   "ci_high": 0.7412819602272726,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.5069444444444445,
+    "se": 0.12412007916379761,
+    "ci_low": 0.2636735595251408,
+    "ci_high": 0.7502153293637482
+   },
+   "per_repeat_mean": 0.5083333333333333,
+   "per_repeat_min": 0.4791666666666667,
+   "per_repeat_max": 0.5486111111111112
+  },
+  "index_qc_own_tau": {
+   "auc": 0.5555555555555556,
+   "ci_low": 0.32161955691367455,
+   "ci_high": 0.7797585227272726,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.5555555555555557,
+    "se": 0.12294894143413979,
+    "ci_low": 0.31458005840731734,
+    "ci_high": 0.7965310527037941
+   },
+   "per_repeat_mean": 0.5392361111111111,
+   "per_repeat_min": 0.5069444444444444,
+   "per_repeat_max": 0.59375
+  },
+  "index_base_context_tau": {
+   "auc": 0.46875,
+   "ci_low": 0.239537805944056,
+   "ci_high": 0.711111111111111,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.4687500000000001,
+    "se": 0.12333166972669979,
+    "ci_low": 0.22702436918247965,
+    "ci_high": 0.7104756308175206
+   },
+   "per_repeat_mean": 0.46840277777777783,
+   "per_repeat_min": 0.39583333333333337,
+   "per_repeat_max": 0.5416666666666667
+  },
+  "index_base_own_tau": {
+   "auc": 0.4618055555555556,
+   "ci_low": 0.23437226835664335,
+   "ci_high": 0.7074305555555553,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.4618055555555557,
+    "se": 0.1238283331417508,
+    "ci_low": 0.21910648233209656,
+    "ci_high": 0.7045046287790149
+   },
+   "per_repeat_mean": 0.4625,
+   "per_repeat_min": 0.38888888888888895,
+   "per_repeat_max": 0.5069444444444445
+  },
+  "wn_index": {
+   "auc": 0.4930555555555556,
+   "ci_low": 0.25,
+   "ci_high": 0.7361523892773891,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.4930555555555557,
+    "se": 0.12422599874998831,
+    "ci_low": 0.24957707206206084,
+    "ci_high": 0.7365340390490506
+   },
+   "per_repeat_mean": 0.4930555555555555,
+   "per_repeat_min": 0.4930555555555556,
+   "per_repeat_max": 0.4930555555555556
+  },
+  "lr_risk": {
+   "auc": 0.33333333333333337,
+   "ci_low": 0.11887205387205384,
+   "ci_high": 0.5694661458333332,
+   "n_boot_used": 2000,
+   "delong": {
+    "auc": 0.33333333333333337,
+    "se": 0.11514154661795957,
+    "ci_low": 0.10766004883789296,
+    "ci_high": 0.5590066178287738
+   },
+   "per_repeat_mean": 0.4052083333333334,
+   "per_repeat_min": 0.30208333333333337,
+   "per_repeat_max": 0.5138888888888888
+  }
+ },
+ "primary": {
+  "score": "index_qc_context_tau",
+  "auc": 0.5555555555555556,
+  "ci_low": 0.32222222222222224,
+  "ci_high": 0.7851984126984126,
+  "n_boot_used": 2000,
+  "delong": {
+   "auc": 0.5555555555555557,
+   "se": 0.1223054124597405,
+   "ci_low": 0.31584135202014796,
+   "ci_high": 0.7952697590909634
+  },
+  "per_repeat_mean": 0.5489583333333334,
+  "per_repeat_min": 0.5069444444444445,
+  "per_repeat_max": 0.5972222222222221,
+  "target": 0.85,
+  "met": false,
+  "permutation": {
+   "auc": 0.5555555555555556,
+   "p_one_sided": 0.32736726327367266,
+   "null_mean": 0.499775,
+   "null_95": 0.7013888888888888,
+   "n_perm": 10000
+  }
+ },
+ "comparisons": {
+  "context_gate_vs_own_epoch_gate": {
+   "auc1": 0.5555555555555557,
+   "auc2": 0.5555555555555557,
+   "diff": 0.0,
+   "z": 0.0,
+   "p": 1.0
+  },
+  "quiet_context_stager_vs_stage1_stager": {
+   "auc1": 0.5555555555555557,
+   "auc2": 0.4687500000000001,
+   "diff": 0.08680555555555558,
+   "z": 2.3955649059664053,
+   "p": 0.016594775853347395
+  },
+  "primary_vs_whole_night_index": {
+   "auc1": 0.5555555555555557,
+   "auc2": 0.4930555555555557,
+   "diff": 0.0625,
+   "z": 0.9346279536610841,
+   "p": 0.34998006784189284
+  }
+ },
+ "screening_lr": {
+  "rule": "refer when referred in at least half of the repeats",
+  "sensitivity": 1.0,
+  "sensitivity_ci": [
+   0.7575059933447592,
+   1.0
+  ],
+  "specificity": 0.0,
+  "specificity_ci": [
+   2.7755575615628914e-17,
+   0.24249400665524085
+  ],
+  "mimic_false_positives": {
+   "control": {
+    "referred": 1,
+    "n": 1
+   },
+   "insomnia": {
+    "referred": 3,
+    "n": 3
+   },
+   "nfle": {
+    "referred": 1,
+    "n": 1
+   },
+   "plm": {
+    "referred": 4,
+    "n": 4
+   },
+   "sdb": {
+    "referred": 3,
+    "n": 3
+   }
+  }
+ },
+ "age_reference_auc": 0.6909722222222222,
+ "staging": {
+  "base": {
+   "kappa_mean_over_repeats": 0.19668914468248805,
+   "recall": {
+    "wake": 0.5832102022867195,
+    "nrem": 0.5847857109975602,
+    "rem": 0.295364238410596
+   },
+   "groups": {
+    "rbd": {
+     "rem_recall_own": 0.0872449990097049,
+     "rem_recall_context": 0.09904931669637553,
+     "rem_moving_epochs": 13850,
+     "rem_moving_recall_own": 0.08931407942238268,
+     "rem_moving_recall_context": 0.10093862815884476,
+     "nonrem_moving_epochs": 62140,
+     "nonrem_moving_accepted_own": 0.047586095912455745,
+     "nonrem_moving_accepted_context": 0.05199549404570325
+    },
+    "other": {
+     "rem_recall_own": 0.11548622821810006,
+     "rem_recall_context": 0.13459808881394042,
+     "rem_moving_epochs": 6360,
+     "rem_moving_recall_own": 0.12877358490566038,
+     "rem_moving_recall_context": 0.15047169811320754,
+     "nonrem_moving_epochs": 72000,
+     "nonrem_moving_accepted_own": 0.07265277777777777,
+     "nonrem_moving_accepted_context": 0.08193055555555556
+    },
+    "all": {
+     "rem_recall_own": 0.09891948414081561,
+     "rem_recall_context": 0.11374462646682933,
+     "rem_moving_epochs": 20210,
+     "rem_moving_recall_own": 0.10173181593270658,
+     "rem_moving_recall_context": 0.1165264720435428,
+     "nonrem_moving_epochs": 134140,
+     "nonrem_moving_accepted_own": 0.06104070374235873,
+     "nonrem_moving_accepted_context": 0.06806321753391978
+    }
+   }
+  },
+  "qc": {
+   "kappa_mean_over_repeats": 0.24246957943011696,
+   "recall": {
+    "wake": 0.5764555848724714,
+    "nrem": 0.6347788058739585,
+    "rem": 0.33095155106308816
+   },
+   "groups": {
+    "rbd": {
+     "rem_recall_own": 0.13739354327589623,
+     "rem_recall_context": 0.1525648643295702,
+     "rem_moving_epochs": 13850,
+     "rem_moving_recall_own": 0.13010830324909747,
+     "rem_moving_recall_context": 0.14353790613718412,
+     "nonrem_moving_epochs": 62140,
+     "nonrem_moving_accepted_own": 0.04707112970711297,
+     "nonrem_moving_accepted_context": 0.05354039266173157
+    },
+    "other": {
+     "rem_recall_own": 0.19347948285553682,
+     "rem_recall_context": 0.2145868465430017,
+     "rem_moving_epochs": 6360,
+     "rem_moving_recall_own": 0.1988993710691824,
+     "rem_moving_recall_context": 0.21320754716981133,
+     "nonrem_moving_epochs": 72000,
+     "nonrem_moving_accepted_own": 0.08126388888888889,
+     "nonrem_moving_accepted_context": 0.09
+    },
+    "all": {
+     "rem_recall_own": 0.1605785988149181,
+     "rem_recall_context": 0.17820378761473218,
+     "rem_moving_epochs": 20210,
+     "rem_moving_recall_own": 0.15175655616031666,
+     "rem_moving_recall_context": 0.16546264225630875,
+     "nonrem_moving_epochs": 134140,
+     "nonrem_moving_accepted_own": 0.06542418368868347,
+     "nonrem_moving_accepted_context": 0.07311018339048755
+    }
+   }
+  }
+ },
+ "subjects": [
+  {
+   "subject_id": "ins3",
+   "index_qc_context_tau": 10.453607262302913,
+   "index_qc_context_share": 48.65018088860237,
+   "index_qc_own_tau": 9.714769635805178,
+   "index_base_context_tau": 10.22529732811991,
+   "index_base_own_tau": 12.667619951206287,
+   "wn_index": 27.109634551495013,
+   "lr_risk": 0.4881547602783668,
+   "diagnosis": "insomnia",
+   "y": 0,
+   "age": 82.0,
+   "refer_share": 0.6,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "ins8",
+   "index_qc_context_tau": 63.07301993780867,
+   "index_qc_context_share": 90.35348097983827,
+   "index_qc_own_tau": 64.09441249277825,
+   "index_base_context_tau": 59.13157248157248,
+   "index_base_own_tau": 55.777419354838706,
+   "wn_index": 36.0419091967404,
+   "lr_risk": 0.5247857119496768,
+   "diagnosis": "insomnia",
+   "y": 0,
+   "age": 64.0,
+   "refer_share": 0.6,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "ins9",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 0.0,
+   "index_base_context_tau": 0.0,
+   "index_base_own_tau": 0.0,
+   "wn_index": 0.0,
+   "lr_risk": 0.5032405336490643,
+   "diagnosis": "insomnia",
+   "y": 0,
+   "age": 72.0,
+   "refer_share": 0.9,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "n1",
+   "index_qc_context_tau": 17.311596663619373,
+   "index_qc_context_share": 20.252912882262812,
+   "index_qc_own_tau": 17.398842871004973,
+   "index_base_context_tau": 15.245371454325767,
+   "index_base_own_tau": 16.162116968519374,
+   "wn_index": 8.438356164383562,
+   "lr_risk": 0.49911953996147806,
+   "diagnosis": "control",
+   "y": 0,
+   "age": 37.0,
+   "refer_share": 0.9,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "nfle31",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 0.0,
+   "index_base_context_tau": 0.35983818770226544,
+   "index_base_own_tau": 0.27560795873249816,
+   "wn_index": 0.17725258493353027,
+   "lr_risk": 0.5206175620038147,
+   "diagnosis": "nfle",
+   "y": 0,
+   "age": 33.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "plm10",
+   "index_qc_context_tau": 60.961581182753,
+   "index_qc_context_share": 68.22887945767873,
+   "index_qc_own_tau": 60.00819222356297,
+   "index_base_context_tau": 65.9656586688272,
+   "index_base_own_tau": 65.04945581947923,
+   "wn_index": 25.54054054054054,
+   "lr_risk": 0.5150513398781345,
+   "diagnosis": "plm",
+   "y": 0,
+   "age": 50.0,
+   "refer_share": 0.8,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "plm4",
+   "index_qc_context_tau": 19.95757665807046,
+   "index_qc_context_share": 22.05696724372439,
+   "index_qc_own_tau": 20.40506520284435,
+   "index_base_context_tau": 18.93764494576816,
+   "index_base_own_tau": 19.079920590726694,
+   "wn_index": 17.363636363636363,
+   "lr_risk": 0.43771514734326067,
+   "diagnosis": "plm",
+   "y": 0,
+   "age": 62.0,
+   "refer_share": 0.6,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "plm5",
+   "index_qc_context_tau": 11.759747281645815,
+   "index_qc_context_share": 9.706996469491719,
+   "index_qc_own_tau": 11.626129624529636,
+   "index_base_context_tau": 10.723294195187872,
+   "index_base_own_tau": 10.396233277380997,
+   "wn_index": 26.388888888888886,
+   "lr_risk": 0.5122010497390377,
+   "diagnosis": "plm",
+   "y": 0,
+   "age": 40.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "plm8",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 0.0,
+   "index_base_context_tau": 0.0,
+   "index_base_own_tau": 0.0,
+   "wn_index": 0.0,
+   "lr_risk": 0.5130613364206957,
+   "diagnosis": "plm",
+   "y": 0,
+   "age": 60.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd1",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 0.0,
+   "index_base_context_tau": 0.0,
+   "index_base_own_tau": 0.0,
+   "wn_index": 0.0,
+   "lr_risk": 0.5048098088597825,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 58.0,
+   "refer_share": 0.9,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd10",
+   "index_qc_context_tau": 169.32700536178797,
+   "index_qc_context_share": 141.59565977932903,
+   "index_qc_own_tau": 163.1746755654431,
+   "index_base_context_tau": 64.2755925155925,
+   "index_base_own_tau": 58.4610989010989,
+   "wn_index": 64.82213438735178,
+   "lr_risk": 0.4360291664100925,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 73.0,
+   "refer_share": 0.5,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd12",
+   "index_qc_context_tau": 73.72506269592476,
+   "index_qc_context_share": 77.11462241498201,
+   "index_qc_own_tau": 70.1257310168281,
+   "index_base_context_tau": 51.62318422424257,
+   "index_base_own_tau": 52.174039230096994,
+   "wn_index": 25.603190428713862,
+   "lr_risk": 0.4994747600938935,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 76.0,
+   "refer_share": 0.8,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd13",
+   "index_qc_context_tau": 5.665178082941241,
+   "index_qc_context_share": 6.739416075551327,
+   "index_qc_own_tau": 7.56757630754001,
+   "index_base_context_tau": 7.5124794382833,
+   "index_base_own_tau": 9.717582417582417,
+   "wn_index": 2.708537782139352,
+   "lr_risk": 0.5056647514353091,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 61.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd14",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 0.0,
+   "index_base_context_tau": 0.0,
+   "index_base_own_tau": 0.0,
+   "wn_index": 0.0,
+   "lr_risk": 0.49563122298780354,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 66.0,
+   "refer_share": 0.9,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd16",
+   "index_qc_context_tau": 12.369905956112852,
+   "index_qc_context_share": 10.605886594155754,
+   "index_qc_own_tau": 9.83860153256705,
+   "index_base_context_tau": 8.156002052658588,
+   "index_base_own_tau": 6.416048578104882,
+   "wn_index": 14.089709762532982,
+   "lr_risk": 0.5182418223935649,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 65.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd3",
+   "index_qc_context_tau": 15.671437115225757,
+   "index_qc_context_share": 14.77836271141525,
+   "index_qc_own_tau": 15.908106071481232,
+   "index_base_context_tau": 10.560078998838891,
+   "index_base_own_tau": 10.26631208899729,
+   "wn_index": 21.291989664082685,
+   "lr_risk": 0.5044849215596396,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 81.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd4",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 1.1428571428571428,
+   "index_base_context_tau": 0.0,
+   "index_base_own_tau": 0.0,
+   "wn_index": 0.09252120277563608,
+   "lr_risk": 0.49453643193470465,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 70.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd5",
+   "index_qc_context_tau": 39.60754427638935,
+   "index_qc_context_share": 38.00027461868882,
+   "index_qc_own_tau": 38.75367994324516,
+   "index_base_context_tau": 28.885538327619077,
+   "index_base_own_tau": 28.50302959956262,
+   "wn_index": 29.76744186046512,
+   "lr_risk": 0.45507297199228347,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 75.0,
+   "refer_share": 0.8,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd6",
+   "index_qc_context_tau": 6.061895102868734,
+   "index_qc_context_share": 7.206046584722498,
+   "index_qc_own_tau": 5.717948717948717,
+   "index_base_context_tau": 3.007075746091065,
+   "index_base_own_tau": 2.997285067873303,
+   "wn_index": 8.683274021352313,
+   "lr_risk": 0.4638566737697715,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 73.0,
+   "refer_share": 0.9,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd7",
+   "index_qc_context_tau": 37.70583486048709,
+   "index_qc_context_share": 36.7788398596111,
+   "index_qc_own_tau": 38.14234870715532,
+   "index_base_context_tau": 43.028714915628925,
+   "index_base_own_tau": 43.97949077609884,
+   "wn_index": 22.652468538238143,
+   "lr_risk": 0.5163176468093347,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 72.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "rbd8",
+   "index_qc_context_tau": 80.04360064570912,
+   "index_qc_context_share": 94.32491254757845,
+   "index_qc_own_tau": 80.69535347424991,
+   "index_base_context_tau": 52.83468024241771,
+   "index_base_own_tau": 50.50240567615457,
+   "wn_index": 86.00858369098712,
+   "lr_risk": 0.5127686083131053,
+   "diagnosis": "rbd",
+   "y": 1,
+   "age": 82.0,
+   "refer_share": 0.7,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "sdb2",
+   "index_qc_context_tau": 73.10512831285318,
+   "index_qc_context_share": 72.83285795015914,
+   "index_qc_own_tau": 74.02227950252082,
+   "index_base_context_tau": 54.79960070998495,
+   "index_base_own_tau": 54.49379074048793,
+   "wn_index": 72.15351812366738,
+   "lr_risk": 0.7380061276857683,
+   "diagnosis": "sdb",
+   "y": 0,
+   "age": 77.0,
+   "refer_share": 0.9,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "sdb3",
+   "index_qc_context_tau": 24.623860314902057,
+   "index_qc_context_share": 38.48107635851842,
+   "index_qc_own_tau": 26.45548369909694,
+   "index_base_context_tau": 31.558948512843983,
+   "index_base_own_tau": 30.524533817351085,
+   "wn_index": 30.885478158205434,
+   "lr_risk": 0.5029510303775617,
+   "diagnosis": "sdb",
+   "y": 0,
+   "age": 78.0,
+   "refer_share": 0.8,
+   "n_scored": 10
+  },
+  {
+   "subject_id": "sdb4",
+   "index_qc_context_tau": 0.0,
+   "index_qc_context_share": 0.0,
+   "index_qc_own_tau": 0.0,
+   "index_base_context_tau": 0.0,
+   "index_base_own_tau": 0.0,
+   "wn_index": 0.0,
+   "lr_risk": 0.5161031903453636,
+   "diagnosis": "sdb",
+   "y": 0,
+   "age": 65.0,
+   "refer_share": 1.0,
+   "n_scored": 10
+  }
+ ]
+}

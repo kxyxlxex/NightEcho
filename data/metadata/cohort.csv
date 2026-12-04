@@ -1,0 +1,109 @@
+record_id,subject_id,diagnosis,preprocessed,legs_used,clean_scored_hours,thorax_rail_epoch_frac,thorax_p2p_counts,chest_abdomen_agreement,scored_epochs,include,exclusion_reason,age,sex
+n1,n1,control,True,tib_left;tib_right,9.066666666666666,0.049393414211438474,13333.500000000002,0.9383217661923507,1140.0,True,,37.0,F
+n2,n2,control,False,,,,,,,False,no labelled chest belt,34.0,M
+n3,n3,control,False,,,,,,,False,no labelled chest belt,35.0,F
+n4,n4,control,False,,,,,,,False,no labelled chest belt,25.0,F
+n5,n5,control,False,,,,,,,False,no labelled chest belt,35.0,F
+n6,n6,control,False,,,,,,,False,no labelled chest belt,31.0,M
+n7,n7,control,False,,,,,,,False,no labelled chest belt,31.0,M
+n8,n8,control,True,tib_left;tib_right,8.266666666666667,0.0,10.999999999997367,0.45591101177649807,992.0,False,chest and abdomen disagree (median r 0.46); review: chest belt agrees poorly with abdomen (median band correlation 0.44; low excursion),42.0,F
+n9,n9,control,False,,,,,,,False,no labelled chest belt,31.0,M
+n10,n10,control,False,,,,,,,False,no labelled chest belt,23.0,M
+n11,n11,control,False,,,,,,,False,no labelled chest belt,28.0,F
+n12,n12,control,False,,,,,,,False,no labelled chest belt,29.0,M
+n13,n13,control,False,,,,,,,False,no labelled chest belt,24.0,F
+n14,n14,control,False,,,,,,,False,no labelled chest belt,35.0,F
+n15,n15,control,False,,,,,,,False,no labelled chest belt,34.0,M
+n16,n16,control,False,,,,,,,False,no labelled chest belt,41.0,F
+brux1,brux1,bruxism,False,,,,,,,False,no labelled chest belt,34.0,M
+brux2,brux2,bruxism,False,,,,,,,False,no labelled chest belt,23.0,M
+ins1,ins1,insomnia,True,tib_left;tib_right,7.291666666666667,0.069375,14609.0,0.2075106291491939,906.0,False,chest and abdomen disagree (median r 0.21),54.0,M
+ins2,ins2,insomnia,False,,,,,,,False,no labelled chest belt,58.0,F
+ins3,ins3,insomnia,True,tib_right,7.041666666666667,0.011661807580174927,4057.9999999999995,0.8008072923184568,855.0,True,,82.0,M
+ins4,ins4,insomnia,False,,,,,,,False,no labelled chest belt,58.0,F
+ins5,ins5,insomnia,False,,,,,,,False,no labelled chest belt,59.0,F
+ins6,ins6,insomnia,False,,,,,,,False,no labelled chest belt,54.0,F
+ins7,ins7,insomnia,False,,,,,,,False,no labelled chest belt,47.0,F
+ins8,ins8,insomnia,True,tib_left;tib_right,6.041666666666667,0.137,15382.0,0.9405826063129752,833.0,True,,64.0,M
+ins9,ins9,insomnia,True,tib_left;tib_right,8.166666666666666,0.06624888093106536,15189.0,0.7226907440762081,1050.0,True,,72.0,M
+narco1,narco1,narcolepsy,False,,,,,,,False,narcolepsy protocol exclusion,29.0,F
+narco2,narco2,narcolepsy,False,,,,,,,False,narcolepsy protocol exclusion,44.0,F
+narco3,narco3,narcolepsy,False,,,,,,,False,narcolepsy protocol exclusion,18.0,F
+narco4,narco4,narcolepsy,False,,,,,,,False,narcolepsy protocol exclusion,43.0,M
+narco5,narco5,narcolepsy,False,,,,,,,False,narcolepsy protocol exclusion,24.0,M
+nfle1,nfle1,nfle,False,,,,,,,False,no labelled chest belt,16.0,F
+nfle2,nfle2,nfle,False,,,,,,,False,no labelled chest belt,41.0,F
+nfle3,nfle3,nfle,False,,,,,,,False,no labelled chest belt,29.0,M
+nfle4,nfle4,nfle,False,,,,,,,False,no labelled chest belt,18.0,M
+nfle5,nfle5,nfle,False,,,,,,,False,no labelled chest belt,22.0,F
+nfle6,nfle6,nfle,False,,,,,,,False,no labelled chest belt,32.0,F
+nfle7,nfle7,nfle,False,,,,,,,False,no labelled chest belt,26.0,M
+nfle8,nfle8,nfle,False,,,,,,,False,no labelled chest belt,14.0,M
+nfle9,nfle9,nfle,False,,,,,,,False,no labelled chest belt,21.0,F
+nfle10,nfle10,nfle,False,,,,,,,False,no labelled chest belt,18.0,M
+nfle11,nfle11,nfle,False,,,,,,,False,no labelled chest belt,31.0,M
+nfle12,nfle12,nfle,False,,,,,,,False,no labelled chest belt,67.0,F
+nfle13,nfle13,nfle,False,,,,,,,False,no labelled chest belt,36.0,F
+nfle14,nfle14,nfle,False,,,,,,,False,no labelled chest belt,35.0,M
+nfle15,nfle15,nfle,False,,,,,,,False,no labelled chest belt,29.0,F
+nfle16,nfle16,nfle,False,,,,,,,False,no labelled chest belt,30.0,F
+nfle17,nfle17,nfle,False,,,,,,,False,no labelled chest belt,25.0,M
+nfle18,nfle18,nfle,False,,,,,,,False,no labelled chest belt,25.0,M
+nfle19,nfle19,nfle,False,,,,,,,False,no labelled chest belt,25.0,M
+nfle20,nfle20,nfle,False,,,,,,,False,no labelled chest belt,26.0,F
+nfle21,nfle21,nfle,False,,,,,,,False,no labelled chest belt,27.0,M
+nfle22,nfle22,nfle,False,,,,,,,False,no labelled chest belt,42.0,F
+nfle23,nfle23,nfle,False,,,,,,,False,no labelled chest belt,20.0,M
+nfle24,nfle24,nfle,False,,,,,,,False,no labelled chest belt,39.0,M
+nfle25,nfle25,nfle,True,tib_left;tib_right,8.625,0.0,106.99999999999962,0.9923992062369669,1035.0,False,review: respiratory channels share rapid fluctuations; cause unresolved so the whole respiratory recording is held,40.0,M
+nfle26,nfle26,nfle,False,,,,,,,False,no labelled chest belt,38.0,M
+nfle27,nfle27,nfle,False,,,,,,,False,no labelled chest belt,33.0,F
+nfle28,nfle28,nfle,False,,,,,,,False,no labelled chest belt,28.0,F
+nfle29,nfle29,nfle,False,,,,,,,False,no labelled chest belt,36.0,F
+nfle30,nfle30,nfle,False,,,,,,,False,no labelled chest belt,26.0,F
+nfle31,nfle31,nfle,True,tib_left;tib_right,5.6,0.31079717457114026,46221.99999999999,0.8806594793793235,890.0,True,,33.0,M
+nfle32,nfle32,nfle,False,,,,,,,False,no labelled chest belt,34.0,F
+nfle33,nfle33,nfle,True,,8.55,0.0,242.99999999999915,0.992036357192569,1026.0,False,leg emg not verified; review: leg candidates are not emg-like (under 10% of power above 20 Hz),30.0,F
+nfle34,nfle34,nfle,False,,,,,,,False,no labelled chest belt,26.0,M
+nfle35,nfle35,nfle,False,,,,,,,False,no labelled chest belt,44.0,M
+nfle36,nfle36,nfle,False,,,,,,,False,no labelled chest belt,18.0,F
+nfle37,nfle37,nfle,False,,,,,,,False,no labelled chest belt,16.0,M
+nfle38,nfle38,nfle,False,,,,,,,False,no labelled chest belt,31.0,M
+nfle39,nfle39,nfle,False,,,,,,,False,no labelled chest belt,24.0,M
+nfle40,nfle40,nfle,False,,,,,,,False,no labelled chest belt,60.0,F
+plm1,plm1,plm,True,,9.7,0.1094224924012158,20020.0,0.8451694421774957,1316.0,False,no usable leg emg,61.0,M
+plm2,plm2,plm,False,,,,,,,False,no labelled chest belt,52.0,F
+plm3,plm3,plm,False,,,,,,,False,no labelled chest belt,52.0,F
+plm4,plm4,plm,True,tib_left;tib_right,6.716666666666667,0.048815506101938265,20058.0,0.9350989369355565,855.0,True,,62.0,M
+plm5,plm5,plm,True,tib_right,6.35,0.08854532677442024,23194.0,0.808662648710647,822.0,True,,40.0,M
+plm6,plm6,plm,False,,,,,,,False,no labelled chest belt,58.0,M
+plm7,plm7,plm,False,,,,,,,False,no labelled chest belt,58.0,M
+plm8,plm8,plm,True,tib_left;tib_right,6.0,0.0750816104461371,19410.0,0.9270798696854331,725.0,True,,60.0,M
+plm9,plm9,plm,False,,,,,,,False,no labelled chest belt,58.0,M
+plm10,plm10,plm,True,tib_left;tib_right,7.391666666666667,0.10756972111553785,22064.0,0.8980168938763049,1003.0,True,,50.0,F
+rbd1,rbd1,rbd,True,tib_left;tib_right,5.65,0.08622398414271557,18635.0,0.8454438144290868,692.0,True,,58.0,M
+rbd2,rbd2,rbd,False,,,,,,,False,no labelled chest belt,77.0,M
+rbd3,rbd3,rbd,True,tib_left;tib_right,9.675,0.03966942148760331,17831.5,0.6342659533724325,1210.0,True,,81.0,M
+rbd4,rbd4,rbd,True,tib_left;tib_right,9.608333333333333,0.23806752037252618,43657.0,,1351.0,True,,70.0,M
+rbd5,rbd5,rbd,True,tib_left;tib_right,8.725,0.09051724137931035,17573.5,0.7136219163756878,1158.0,True,,75.0,F
+rbd6,rbd6,rbd,True,tib_right,5.633333333333334,0.05934065934065934,14600.0,0.8408276815214961,715.0,True,,73.0,M
+rbd7,rbd7,rbd,True,tib_left;tib_right,8.666666666666666,0.006641366223908918,10281.5,0.9131292154805923,1047.0,True,,72.0,M
+rbd8,rbd8,rbd,True,tib_left;tib_right,7.708333333333333,0.1303538175046555,21434.0,0.8408516995233598,1063.0,True,,82.0,M
+rbd9,rbd9,rbd,False,,,,,,,False,no labelled chest belt,76.0,M
+rbd10,rbd10,rbd,True,tib_left;tib_right,6.291666666666667,0.11188811188811189,12404.0,0.8923555181530899,849.0,True,,73.0,M
+rbd11,rbd11,rbd,True,,6.291666666666667,0.11188811188811189,12404.0,0.8923555181530899,848.0,False,leg emg not verified; review: edf is byte-identical to rbd10.edf (same sha-256) with a different hypnogram; kept rbd10 (lower number) to avoid one night appearing twice,73.0,M
+rbd12,rbd12,rbd,True,tib_left;tib_right,8.55,0.02982292637465051,24231.0,0.8939496112333721,1055.0,True,,76.0,F
+rbd13,rbd13,rbd,True,tib_left;tib_right,8.616666666666667,0.007670182166826462,17151.0,0.7313520906706865,1043.0,True,,61.0,M
+rbd14,rbd14,rbd,True,tib_left;tib_right,9.058333333333334,0.024193548387096774,25297.0,0.9580290957617343,1109.0,True,,66.0,M
+rbd15,rbd15,rbd,False,,,,,,,False,no labelled chest belt,69.0,M
+rbd16,rbd16,rbd,True,tib_left,6.308333333333334,0.30510018214936246,42930.5,0.7329002651284062,1097.0,True,,65.0,M
+rbd17,rbd17,rbd,False,,,,,,,False,no labelled chest belt,70.0,M
+rbd18,rbd18,rbd,False,,,,,,,False,no labelled chest belt,59.0,M
+rbd19,rbd19,rbd,False,,,,,,,False,no labelled chest belt,65.0,M
+rbd20,rbd20,rbd,False,,,,,,,False,no labelled chest belt,72.0,M
+rbd21,rbd21,rbd,False,,,,,,,False,no labelled chest belt,73.0,F
+rbd22,rbd22,rbd,False,,,,,,,False,no labelled chest belt,70.0,M
+sdb1,sdb1,sdb,True,,5.65,0.14118895966029724,23552.499999999996,0.864450690080045,765.0,False,no usable leg emg; review: leg channels have invalid calibration fields and hit the 16-bit storage limits in 5% of samples,65.0,M
+sdb2,sdb2,sdb,True,tib_left;tib_right,7.7,0.07894736842105263,18857.0,0.8871112325770538,1005.0,True,,77.0,M
+sdb3,sdb3,sdb,True,tib_left;tib_right,5.516666666666667,0.1608187134502924,29162.0,0.6743511920324438,793.0,True,,78.0,M
+sdb4,sdb4,sdb,True,tib_left;tib_right,8.275,0.1128165771297007,38487.0,0.9119144285746379,1070.0,True,,65.0,M

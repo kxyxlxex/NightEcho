@@ -263,3 +263,154 @@ Hold respiratory preprocessing and 8 µV event labeling.
   signed error of −1 breath/min and an absolute error of 1 breath/min.
 - Reproduce with `poetry run python -m nightecho.sonar_sim --30-second-review`.
   No waveform or echo files were written. All 16 tests passed.
+
+## 2026-11-25
+
+Built the remaining codable steps of the proposal on top of the CAP tools.
+Everything below runs on synthetic or simulated data only; no new CAP
+recordings were downloaded and no Stage 1 result on real data exists yet.
+
+- Sonar engine: chirp and test WAV (8.1), front end for raw 48 kHz audio
+  (alignment, complex band-pass, dechirp, range DFT), and the streaming chain
+  (steps 5-9). On simulated audio the chain locked the right bin, recovered
+  15.0 breaths/min and kept a 5 mm breath at 4.8 mm.
+- Changed two chain details after tests showed problems: phase is taken
+  around a fitted circle centre (the 10 s average compressed shallow breaths),
+  and change energy is normalised per bin. Added the 1.5 m bin, armed bed
+  exits only for a visible sleeper, and modelled range folding past 1.715 m.
+- Simulator (2.1-2.8) with sanity check: breathing r >= 0.95 on all 42
+  simulated synthetic nights; 40 of 42 passed. Limb-movement recall drops when legs sit past
+  the 1.5 m window (19 of 42 nights); those are reported separately.
+- Features (3.2-3.8) with known-answer tests, GBT and CNN-BiLSTM stagers,
+  RBD gates and classifiers, locked splits, leakage checks, statistics and the
+  nested LOSO pipeline. Synthetic dry run (21 subjects): staging kappa 0.79,
+  gated-model AUC 0.91. These numbers only show the pipeline runs.
+- Simulated scripted trials: 100% bed-exit recall, median alert about 6 s,
+  no false alarms during quiet lying.
+- Android app with Kotlin ports and parity tests, alert relay, CI, website,
+  draft analysis plan. See [how to run every step](pipeline.md).
+
+## 2026-11-26
+
+### CAP download and channel review (approved: 31 chest-belt records, 11.8 GB streamed)
+
+- Streamed the 31 non-narcolepsy records with a labelled chest belt into the
+  Codespace: download, SHA-256 check against PhysioNet's list, preprocess to
+  10 Hz, delete the EDF. Processed nights total about 105 MB.
+- **rbd10.edf and rbd11.edf are byte-identical** (same SHA-256) but ship with
+  different hypnograms. Kept rbd10 and excluded rbd11 so one night cannot be
+  in both training and testing.
+- **Hypnogram alignment.** ins3's scoring starts 10 s off the 30 s grid and
+  rbd14's starts 30 s before its EDF (the 24 h wrap turned that into 23 h 59 m
+  30 s). Both gave zero scored epochs. `cap_data.aligned_grid` uses a signed
+  offset and the hypnogram's 30 s phase; records already on the grid are unchanged.
+- **Declared vs stored digital range.** Many headers declare a narrow digital
+  range (rbd3 legs: +-3276 for +-100 uV) but store the full 16-bit range with
+  the same 0.0305 uV per count. Counting values past the declared range as
+  clipping masked ordinary EMG bursts and big breaths. Clipping now means a
+  stored value at -32768 or 32767. Re-downloaded and re-preprocessed all 31.
+- **Leg channels.** Built `nightecho legs`: power above 20 Hz, envelope
+  burstiness and comparison with chin EMG and EEG. DX/SX channels look like
+  EMG in nearly every record (median about 70% of power above 20 Hz, versus
+  about 5% for EEG). Approved per side in chat (recorded in
+  `channel_overrides.csv`); nfle33's candidates are not EMG-like.
+- Recorded Kyle's earlier decisions on n8, sdb1 and nfle25 in `qc_decisions.csv`.
+- The analysis plan was committed before any of this, and each change above
+  is a dated amendment made before any Stage 1 result.
+
+### Stage 1 on CAP (pre-registered run)
+
+- After the amendments above (all before any result): bed-exit rule changed to
+  the noise floor (false exits on lab nights fell from 1,008 to 66 over 72
+  night versions), flat sleep-lab belt epochs treated as not recorded.
+- Cohort: 24 subjects (12 RBD). Splits locked before training (commit 54c7073).
+- **Primary target missed:** subject-level AUC 0.14 (95% CI 0.01-0.31) for
+  the gated model; staging kappa 0.21 with REM recall 0.34. Full write-up,
+  likely reasons and next steps: [Stage 1 results](results/stage1_cap_2026-11-26/README.md).
+- No CAP-trained model was exported to the phone.
+
+### Pre-training on PhysioNet 2018 (approved: 200 nights, about 27 GB streamed)
+
+- Streamed 200 training nights (download, preprocess the chest, abdomen and
+  airflow belts, delete), simulated one sonar version each, and pre-trained
+  the CNN-BiLSTM for 20 epochs on 180 nights (about 15 min on the Codespace CPU).
+  Held-out 20 nights: kappa 0.34, REM recall 0.69. Weights in `models/`.
+- Exploratory CAP check (4 folds by subject): pre-training lifts the network
+  from kappa 0.13 to 0.22, about the same as the gradient-boosted stager.
+  REM recall is 0.75 in the healthy subject but 0.25 in RBD subjects: the RBD
+  trap the proposal warned about. Details in the Stage 1 results folder.
+
+### Stage 1b: building the RBD-trap fix (not yet run on CAP)
+
+- Context gate: a movement corrupts its own epoch, so each epoch also gets the
+  stage probabilities of quiet epochs within +-5 minutes, and the gate takes
+  the more REM-like of the two. The first version used the context alone; on
+  synthetic nights, where RBD REM is packed with movement, it cut REM recall on
+  RBD movement epochs from 0.87 to 0.67, so the context may now only add REM
+  evidence.
+- Quiet-context breathing features for the stager, a staging-free movement
+  index (no periodic series, no apnea arousals, sleeper zone only), and
+  repeated stratified 4-fold cross-validation (10 repeats, splits locked).
+- Synthetic dev check: no harm (REM movement epochs still accepted 0.86,
+  non-REM movement epochs 0.06). The synthetic generator does not show the
+  trap, so only CAP can show whether the fix helps.
+- Drafted the pre-registration: [Stage 1b analysis plan](analysis_plan_stage1b.md).
+  The CAP cohort is not blind any more, so a pass would not be confirmatory.
+
+### Stage 1b on CAP (pre-registered run)
+
+- Plan made final in its own commit (92c0662) before the run; 10 repeats x 4
+  folds, two stagers, about 20 minutes on the Codespace with 2 jobs.
+- **Primary target missed, no detectable signal:** AUC 0.56 (95% CI
+  0.32-0.79), permutation p 0.33. Age alone gives 0.69.
+- The context gate changed nothing (0.56 vs 0.56). The quiet-context features
+  helped slightly (0.56 vs 0.47, p = 0.02; kappa 0.20 to 0.24).
+- Why: in RBD subjects the REM gate accepts only 14-15% of scored REM epochs,
+  with or without movement, so movement corrupting its epoch is not the main
+  problem. REM detection from sonar breathing is the bottleneck.
+- Run note: the first attempt crashed at 17 of 40 folds (cache memory); fixed,
+  checked that a finished fold reproduces exactly, and resumed. The crash let
+  the report print an interim AUC first; recorded as an amendment.
+- Full write-up: [Stage 1b results](results/stage1b_cap_2026-11-26/README.md).
+
+## 2026-11-28
+
+### Review pass: bugs found and fixed (no change to any result)
+
+- **Caregiver alerts could never arrive.** The caregiver's phone saved its
+  Firebase token but never sent it to the relay. Each phone now says what it
+  is (the sleeper's, the first or the second caregiver's) and a caregiver's
+  phone registers when its settings are saved.
+- **The alert delay was ignored on the phone:** the alert was decided at
+  detection time, before any return to bed could be seen. Exits now wait in
+  a queue for the delay (`AlertQueue`, unit-tested).
+- **Relay:** a failed send was remembered as delivered, so the phone's retry
+  was dropped; one household could acknowledge another's alert; bad requests
+  got no reply. All fixed and tested. Registrations can be kept across
+  restarts (`NIGHTECHO_STATE`).
+- **Microphone:** with the permission denied, the setup check and night start
+  crashed the app; if another app took the microphone, the audio thread spun.
+  The app now asks, explains and falls back across audio sources.
+- **Quiet hours:** a typo such as "22-23" made every alert decision fail. The
+  input is validated.
+- **Resuming runs:** a stage 1 run reused any fold files in its output folder,
+  so the neural secondary run into the default folder would have reused the
+  gradient-boosted folds. Runs now refuse folds made with other settings.
+- **Exporting to the phone:** `export --results` and `final-model` would ship
+  an RBD model from a run that missed its target. They now refuse unless
+  `--unvalidated` is given, and the app shows no screening result from an
+  unvalidated model.
+- **No way to get a night off the phone for stages 2 and 3.** The analyses
+  expected `phone_epochs.csv` and `app_events.csv` "exported by the app", but
+  the app had no export, and stored no per-epoch breathing rate. It now
+  stores one (a Kotlin port of `rate_bpm`, checked against Python values) and
+  the morning summary can share both files. The stage 3 analysis reads the
+  app's movement bursts, and both analyses are now tested on files in that
+  format.
+- The privacy screen's sharing switch said "Sharing is on", but nothing is
+  ever sent automatically; the text now says so.
+- The GPU notebook and run guide still described the proposal's 103-subject
+  grid; corrected to the locked 24-subject cohort (864 fits).
+- New CI job: the app runs on an Android emulator (screens, setup check, a
+  short night through the encrypted database). This checks for crashes, not
+  sonar accuracy; a real phone is still needed for that.

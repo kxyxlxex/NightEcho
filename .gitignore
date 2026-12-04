@@ -11,3 +11,11 @@ __pycache__/
 *.edf
 *.npz
 *.wav
+/data/sim/
+/data/features/
+/data/demo*/
+/models/*.pt
+!/models/stager_pretrained.pt
+*.parquet
+server/households.json
+service-account*.json
